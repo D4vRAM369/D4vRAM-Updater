@@ -21,6 +21,7 @@ import android.net.NetworkCapabilities;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
+import android.os.storage.StorageManager;
 import android.provider.MediaStore;
 import android.provider.Settings;
 import android.widget.Toast;
@@ -237,7 +238,11 @@ public final class Installer {
                 require(code == 200, "GitHub no pudo servir el APK (HTTP " + code + ").");
                 long size = connection.getContentLengthLong();
                 require(size <= LIMIT, "El APK supera el límite de 256 MiB.");
-                if (size > 0) require(file.getUsableSpace() >= size, "Espacio insuficiente para el APK.");
+                if (size > 0) {
+                    StorageManager storage = context.getSystemService(StorageManager.class);
+                    require(storage.getAllocatableBytes(storage.getUuidForPath(file)) >= size,
+                            "Espacio insuficiente para el APK.");
+                }
                 try (InputStream input = connection.getInputStream();
                      FileOutputStream output = new FileOutputStream(file)) {
                     copy(input, output, cancelled);
