@@ -99,7 +99,21 @@ function render(v){
 }
 function confirmView(v){
   if(v.queue==='restore')return `<h2>Restaurar preferencias</h2><p>Se reemplazarán el tema, los avisos y los ajustes actuales. Intervalo guardado de ${backup.interval} horas.</p>${button('apply','Restaurar','primary full')}${button('back','Cancelar','full')}`
-  return `<h2>Cola de instalación</h2><div class="panel">${v.queue.map(i=>`<div class="row">${catalog[i].image} ${catalog[i].name} · ${catalog[i].version}</div>`).join('')}</div><h2>Simulación</h2><p>En Android confirmarás cada instalación con el sistema. Aquí solo cambiará la versión de ejemplo.</p>${button('apply','Simular instalación','primary full')}${button('back','Cancelar','full')}`
+  const files=v.queue.map(i=>{
+    const a=catalog[i]
+    return `<div class="row">${a.image}<div class="grow"><b>${a.name}</b><small>${a.repo}-${a.version}.apk</small></div></div>`
+  }).join('')
+  const stages=[
+    ['Preparar actualizaciones','Guardaremos cada APK verificado en Descargas → UpdateIt. Después podrás abrirlo desde Files de Google.','download','Descargar y verificar'],
+    ['Listo para instalar','En Files de Google, entra en Descargas → UpdateIt y toca cada APK. Si Files no está disponible, utiliza el gestor de archivos del dispositivo.','files','Abrir Files de Google'],
+    ['Confirmación de Android','Simula la confirmación del primer APK de la lista. Si cancelas, las aplicaciones restantes seguirán pendientes.','install','Confirmar '+catalog[v.queue[0]].name]
+  ]
+  const [title,description,action,label]=stages[v.stage]
+  return `<h2>Simulación · Paso ${v.stage+1} de 3</h2><h1>${title}</h1>
+    <p style="margin:14px 0">${description}</p><div class="panel">${files}</div>
+    <p class="center"><small>Android puede pedir permiso para instalar desde Files. Play Protect puede analizar o bloquear el APK.</small></p>
+    ${button(action,icon(['download','open','check'][v.stage])+label,'primary full')}
+    ${button('back','Cancelar','full')}`
 }
 function refresh(){
   document.body.classList.toggle('light',light)
@@ -152,24 +166,27 @@ views.forEach(v=>{
         try{await navigator.clipboard.writeText(coins[arg][2]);toast(v,'Dirección copiada · '+coins[arg][0])}
         catch{toast(v,'Selecciona la dirección para copiarla manualmente')}
         return
-      case 'queue':v.queue=arg?[Number(arg)]:catalog.filter(pending).map(a=>a.id);v.origin=old;v.page=5;break
+      case 'queue':v.stage=0;v.queue=arg?[Number(arg)]:catalog.filter(pending).map(a=>a.id);v.origin=old;v.page=5;break
+      case 'download':v.stage=1;break
+      case 'files':v.stage=2;break
+      case 'install':{
+        // La descarga y la apertura del gestor no confirman la instalación.
+        const id=v.queue[0]
+        installed[id]=catalog[id].version
+        for(const other of views) if(other.page===5&&other.queue!=='restore'){
+          other.queue=other.queue.filter(i=>i!==id)
+          if(!other.queue.length){other.page=other.origin;other.filter=0}
+        }
+        break
+      }
       case 'apply':
-        if(v.queue==='restore'){
-          light=backup.light
-          for(const k in prefs)delete prefs[k]
-          Object.assign(prefs,backup)
-        }else v.queue.forEach(i=>installed[i]=catalog[i].version)
+        light=backup.light
+        for(const k in prefs)delete prefs[k]
+        Object.assign(prefs,backup)
         v.page=v.origin;v.filter=0;break
     }
-    if(key==='apply'&&v.queue!=='restore') {
-      // Otra pantalla podría tener abierta la misma cola.
-      for(const other of views) if(other.page===5&&other.queue!=='restore') {
-        other.queue=other.queue.filter(i=>installed[i]!==catalog[i].version)
-        if(!other.queue.length)other.page=other.origin
-      }
-    }
     refresh()
-    if(old!==v.page)v.el.querySelector('.scroll').scrollTop=0
+    if(old!==v.page||['download','files','install'].includes(key))v.el.querySelector('.scroll').scrollTop=0
     if(key==='search')v.el.querySelector('input')?.focus()
     if(key==='sync')toast(v,'Comprobación simulada · 11 apps')
     if(key==='apply')toast(v,'Simulación completada')
