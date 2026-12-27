@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 164" preserveAspectRatio="xMaxYMid slice">
+<defs>
+ <linearGradient id="sky" x2=".3" y2="1"><stop stop-color="#292553"/><stop offset=".48" stop-color="#694eab"/><stop offset=".82" stop-color="#eb8f9e"/><stop offset="1" stop-color="#feb584"/></linearGradient>
+ <linearGradient id="shade"><stop stop-color="#262145"/><stop offset=".4" stop-color="#28234aea"/><stop offset="1" stop-color="#36245400"/></linearGradient>
+ <radialGradient id="halo"><stop stop-color="#fff5bf"/><stop offset="1" stop-color="#ffabb9" stop-opacity="0"/></radialGradient>
+ <path id="pine" d="M0 0l-3 12 2-1-5 10 3-1-6 12 8-2v6h2v-6l8 2-6-12 3 1-5-10 2 1z"/>
+ <g id="wood"><use href="#pine"/><use href="#pine" transform="translate(9 9) scale(.8)"/><use href="#pine" transform="translate(17 -4) scale(1.3)"/></g>
+ <pattern id="stars" width="93" height="65" patternUnits="userSpaceOnUse"><path stroke="#fff" stroke-linecap="round" d="M8 16h.2M27 10h.3M55 46h.1M40 23h.1M71 17h1M90 39h.4M18 57h.5M67 28h.1M7 39h.2"/></pattern>
+</defs>
+<rect width="340" height="164" fill="url(#sky)"/>
+<rect width="340" height="91" fill="url(#stars)" opacity=".74"/>
+<circle cx="268" cy="61" r="63" fill="url(#halo)"/><circle cx="268" cy="61" r="25" fill="#ffebce"/>
+<path d="M183 48l45-24-36 22zM302 26l21-12-17 11z" fill="#ffe1fc" opacity=".8"/>
+<path fill="#9966a4" d="M0 135L174 76l20 9 21-14 40 22 17-11 12 3 29-20 27 9v90H0"/>
+<path fill="#5c4996" d="M0 140l191-51 17 10 32-19 35 25 43-20 22 10v69H0"/>
+<path fill="#403577" d="M0 88l160-10 42 21 24 6 38 16 32-7 44-27v77H0"/>
+<path fill="#272552" d="M0 110l144-19 118 46 37-6 41-21v54H0"/>
+<g fill="#191936">
+<path d="M0 110l155 9 67 34 62-13 56-23v47H0"/>
+<use href="#wood" transform="translate(206 124) scale(.9)"/><use href="#wood" transform="translate(230 137) scale(.65)"/><use href="#wood" transform="translate(252 131) scale(.6)"/><use href="#wood" transform="translate(271 119) scale(.9)"/><use href="#wood" transform="translate(293 99) scale(1.35)"/><use href="#wood" transform="translate(320 74) scale(1.9)"/>
+</g>
+<rect width="340" height="164" fill="url(#shade)"/>
+</svg>
