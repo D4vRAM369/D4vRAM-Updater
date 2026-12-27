@@ -8,6 +8,11 @@ final class Versions {
     private static final Pattern TAG = Pattern.compile(
         "(?i)^v?([0-9]{1,9}(?:[.][0-9]{1,9}){0,7})(?:[-.]?(alpha|beta|rc)[.-]?([0-9]{0,8}))?$");
 
+    static boolean isPrerelease(String tag) {
+        Matcher match = TAG.matcher(tag.trim());
+        return match.matches() && match.group(2) != null;
+    }
+
     static Integer compare(String left, String right) {
         Matcher a = TAG.matcher(left.trim()), b = TAG.matcher(right.trim());
         if (!a.matches() || !b.matches()) return null;

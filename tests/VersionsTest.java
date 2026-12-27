@@ -2,6 +2,8 @@ package io.github.d4vram369.updateit;
 
 public class VersionsTest {
     public static void main(String[] args) {
+        assert Versions.isPrerelease("v1.3.1-beta");
+        assert !Versions.isPrerelease("v1.3.1");
         assert Versions.compare("v1.3.0", "1.3") == 0;
         assert Versions.compare("v2.0.4", "2.0.2") > 0;
         assert Versions.compare("v2.0.4", "2.0.10") < 0;
