@@ -2,6 +2,8 @@ package io.github.d4vram369.updateit;
 
 public class VersionsTest {
     public static void main(String[] args) {
+        assert Notes.plain("### Español\n- **Cambio**\n### English\nOther").equals("• Cambio");
+        assert Notes.plain("[Notas](https://example.com)").equals("Notas");
         assert Versions.isPrerelease("v1.3.1-beta");
         assert !Versions.isPrerelease("v1.3.1");
         assert Versions.compare("v1.3.0", "1.3") == 0;
