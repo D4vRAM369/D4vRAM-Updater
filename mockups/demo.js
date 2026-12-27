@@ -34,7 +34,7 @@ const catalog = [
 }))
 const installed = catalog.map(a=>a.local)
 const pending = a => installed[a.id] && installed[a.id]!==a.version
-const prefs = {bell:true,wifi:true,flask:false,interval:12}
+const prefs = {bell:true,wifi:true,flask:false,interval:12,method:"auto"}
 let backup, light=false
 const button = (action,html,style='',label='') => `<button data-action="${action}" class="${style}" ${label?`aria-label="${label}"`:''}>${html}</button>`
 const line = (symbol,title,sub='') => `<i>${icon(symbol)}</i><span class="grow"><b>${title}</b><small>${sub}</small></span>`
@@ -66,19 +66,50 @@ function detail(v){
     <h2>Seguimiento</h2><div class="panel">${toggle('app'+a.id,'bell','Avisar de nuevas versiones',prefs.bell?'':'Avisos globales desactivados',prefs['app'+a.id]!==false)}</div>
     ${button('edit','Editar etiquetas · Demo admin','chip full')}`
 }
+const methods={
+  auto:['Automático','Prioriza Files, después el instalador nativo y por último el gestor del sistema.'],
+  files:['Files de Google','Abre el APK desde Descargas en Files.'],
+  native:['Instalador nativo','Confirma directamente en Android, sin buscar el archivo.'],
+  system:['Gestor de archivos del sistema','Busca el APK en Descargas → UpdateIt.']
+}
+// La disponibilidad representa al dispositivo de prueba y no forma parte del backup.
+const devices=[
+  ['Todos disponibles','files','native','system'],
+  ['Sin Files de Google','native','system'],
+  ['Solo gestor del sistema','system']
+]
+let device=0
+function resolveMethod(){
+  const available=devices[device].slice(1)
+  if(prefs.method==='auto')return available[0]
+  return available.includes(prefs.method)?prefs.method:null
+}
+function methodPicker(){
+  const route=resolveMethod()
+  return `<h2>Método de instalación</h2><div class="panel">
+    ${Object.entries(methods).map(([id,[name,description]])=>
+      `<button class="row" data-action="method:${id}" aria-pressed="${prefs.method===id}">
+        <span class="grow"><b>${name}</b><small>${description}</small></span>
+        ${prefs.method===id?'<em>'+icon('check')+'</em>':''}</button>`).join('')}</div>
+    <h2>Simular dispositivo</h2><div class="panel">
+    <select class="full" aria-label="Disponibilidad de la demo">${devices.map(([name],i)=>`<option value="${i}" ${device===i?'selected':''}>${name}</option>`).join('')}</select>
+    <p>${route?'Se usará <em>'+methods[route][0]+'</em>.':'Método no disponible. Elige otro o usa Automático.'}</p></div>
+    ${button('back','Volver a Ajustes','primary full')}`
+}
 function settings(){
   return `<h2>Actualizaciones</h2><div class="panel">
     <div class="row">${line('clock','Comprobar cada')}<select aria-label="Intervalo">${[6,12,24].map(h=>`<option value="${h}" ${prefs.interval===h?'selected':''}>${h} h</option>`).join('')}</select></div>
     ${toggle('bell','bell','Notificaciones','Nuevas versiones en GitHub')}
     ${toggle('wifi','wifi','Solo con Wi-Fi','Para descargar los APK')}
     ${toggle('flask','flask','Versiones beta','Incluir versiones preliminares')}</div>
-    <h2>Preferencias</h2><div class="panel">${row('theme','moon','Apariencia',light?'Tema claro':'Tema oscuro')}
+    <h2>Preferencias</h2><div class="panel">${row('methods','download','Método de instalación',methods[prefs.method][0])}
+    ${row('theme','moon','Apariencia',light?'Tema claro':'Tema oscuro')}
     ${row('tab:1','backup','Copia de seguridad','Guardar o restaurar ajustes')}</div>
     <h2>Acerca de</h2><div class="panel">${row('tab:3','dev','About Dev','D4vRAM · Contacto y apoyo')}</div>`
 }
 function backups(){
   return `<div class="center"><i style="margin:22px auto">${icon('backup')}</i><h1>Copia de seguridad</h1><p>${backup?'Copia de prueba disponible':'Aún no hay copias'}</p></div>
-  <h2>Contenido</h2><div class="panel"><p>Preferencias, tema y avisos de tus ${catalog.length} apps. Se excluyen APK, credenciales y datos de las aplicaciones.</p></div>
+  <h2>Contenido</h2><div class="panel"><p>Método de instalación, tema, preferencias y avisos de tus ${catalog.length} apps. Se excluyen APK, credenciales y datos de las aplicaciones.</p></div>
   ${button('save','Crear copia de prueba','primary full')}
   ${backup?button('restore','Restaurar copia','chip full'):''}
   <p class="center"><small>Simulación en memoria. Al recargar se pierde la copia.</small></p>`
@@ -88,31 +119,35 @@ const main=document.querySelector('main')
 const views=[0,4,2].map(page=>({page,id:0,filter:0,el:main.appendChild(document.createElement('article'))}))
 function render(v){
   const y=v.el.querySelector('.scroll')?.scrollTop||0
-  const p=v.page,title=[...tabs,'Detalle','Confirmación','Guía de donación','Etiquetas'][p]
+  const p=v.page,title=[...tabs,'Detalle','Confirmación','Guía de donación','Etiquetas','Instalación'][p]
   const bar=p===0?`${button('tab:3','<img src="icons/avatar.png" alt="About Dev">')}<b>Mis apps</b>${button('search',icon('search'),'','Buscar')}${button('sync',icon('sync'),'','Comprobar')}`:
     button('back',icon('back'),'','Volver')+title
   v.el.innerHTML=`<div class="phone"><div class="status">9:41<svg viewBox="0 0 53 15"><path fill="currentColor" d="M1 12 12 2v10zM17 4q6-5 12 0l-6 8zM35 4h13v7H35zM51 6v3"/></svg></div>
-    <div class="bar">${bar}</div><div class="scroll">${[home,backups,settings,about,detail,confirmView,guide,editLabels][p](v)}</div>
-    <nav>${tabs.map((t,i)=>button('tab:'+i,'<i>'+icon(symbols[i])+'</i>'+t,(p===6?3:p===4?0:p)===i?'active':'')).join('')}</nav></div>
+    <div class="bar">${bar}</div><div class="scroll">${[home,backups,settings,about,detail,confirmView,guide,editLabels,methodPicker][p](v)}</div>
+    <nav>${tabs.map((t,i)=>button('tab:'+i,'<i>'+icon(symbols[i])+'</i>'+t,(p===8?2:p===6?3:p===4?0:p)===i?'active':'')).join('')}</nav></div>
     <footer><b>0${views.indexOf(v)+1}</b> ${p===0?'Mis aplicaciones':title}</footer>`
   v.el.querySelector('.scroll').scrollTop=y
 }
 function confirmView(v){
-  if(v.queue==='restore')return `<h2>Restaurar preferencias</h2><p>Se reemplazarán el tema, los avisos y los ajustes actuales. Intervalo guardado de ${backup.interval} horas.</p>${button('apply','Restaurar','primary full')}${button('back','Cancelar','full')}`
+  if(v.queue==='restore')return `<h2>Restaurar preferencias</h2><p>Se reemplazarán el tema, los avisos y los ajustes actuales. Intervalo de ${backup.interval} horas. Método guardado · ${methods[backup.method][0]}.</p>${button('apply','Restaurar','primary full')}${button('back','Cancelar','full')}`
   const files=v.queue.map(i=>{
     const a=catalog[i]
     return `<div class="row">${a.image}<div class="grow"><b>${a.name}</b><small>${a.repo}-${a.version}.apk</small></div></div>`
   }).join('')
+  const method=v.method
+  const native=method==='native'
+  const source=native?'UpdateIt-D4vRAM':methods[method][0]
   const stages=[
-    ['Preparar actualizaciones','Guardaremos cada APK verificado en Descargas → UpdateIt. Después podrás abrirlo desde Files de Google.','download','Descargar y verificar'],
-    ['Listo para instalar','En Files de Google, entra en Descargas → UpdateIt y toca cada APK. Si Files no está disponible, utiliza el gestor de archivos del dispositivo.','files','Abrir Files de Google'],
-    ['Confirmación de Android','Simula la confirmación del primer APK de la lista. Si cancelas, las aplicaciones restantes seguirán pendientes.','install','Confirmar '+catalog[v.queue[0]].name]
+    ['Preparar actualizaciones',native?'Tras verificar el APK, Android te pedirá confirmar la instalación.':'Guardaremos cada APK verificado en Descargas → UpdateIt.','download','Descargar y verificar','download']
   ]
-  const [title,description,action,label]=stages[v.stage]
-  return `<h2>Simulación · Paso ${v.stage+1} de 3</h2><h1>${title}</h1>
+  if(!native)stages.push(['Listo para instalar','Entra en Descargas → UpdateIt y toca cada APK.','files',method==='files'?'Abrir Files de Google':'Abrir gestor del sistema','open'])
+  stages.push(['Confirmación de Android','Simula la confirmación del primer APK de la lista. Si cancelas, las aplicaciones restantes seguirán pendientes.','install','Confirmar '+catalog[v.queue[0]].name,'check'])
+  const [title,description,action,label,symbol]=stages[v.stage]
+  return `<h2>Simulación · Paso ${v.stage+1} de ${stages.length}</h2><h1>${title}</h1>
+    <small><em>${v.auto?'Automático → ':''}${methods[method][0]}</em></small>
     <p style="margin:14px 0">${description}</p><div class="panel">${files}</div>
-    <p class="center"><small>Android puede pedir permiso para instalar desde Files. Play Protect puede analizar o bloquear el APK.</small></p>
-    ${button(action,icon(['download','open','check'][v.stage])+label,'primary full')}
+    <p class="center"><small>Android puede pedir permiso para instalar desde ${source}. Play Protect puede analizar o bloquear el APK.</small></p>
+    ${button(action,icon(symbol)+label,'primary full')}
     ${button('back','Cancelar','full')}`
 }
 function refresh(){
@@ -133,7 +168,10 @@ document.querySelector('#reset').onclick=()=>location.reload()
 views.forEach(v=>{
   v.el.oninput=e=>{
     if(e.target.type==='search')v.el.querySelector('.list').innerHTML=list(v,e.target.value)
-    else if(e.target.tagName==='SELECT')prefs.interval=Number(e.target.value)
+    else if(v.page===8){
+      device=Number(e.target.value)
+      refresh()
+    }else if(e.target.tagName==='SELECT')prefs.interval=Number(e.target.value)
   }
   v.el.onclick=async e=>{
     const action=e.target.closest('button')?.dataset.action
@@ -141,7 +179,9 @@ views.forEach(v=>{
     const [key,arg]=action.split(':'),old=v.page
     switch(key){
       case 'tab':v.page=Number(arg);break
-      case 'back':v.page=old===7?4:old===6?3:old===5?v.origin:0;break
+      case 'methods':v.page=8;break
+      case 'method':prefs.method=arg;break
+      case 'back':v.page=old===8?2:old===7?4:old===6?3:old===5?v.origin:0;break
       case 'app':v.id=Number(arg);v.page=4;break
       case 'filter':v.filter=Number(arg);break
       case 'theme':light=!light;break
@@ -166,7 +206,14 @@ views.forEach(v=>{
         try{await navigator.clipboard.writeText(coins[arg][2]);toast(v,'Dirección copiada · '+coins[arg][0])}
         catch{toast(v,'Selecciona la dirección para copiarla manualmente')}
         return
-      case 'queue':v.stage=0;v.queue=arg?[Number(arg)]:catalog.filter(pending).map(a=>a.id);v.origin=old;v.page=5;break
+      case 'queue':
+        // La elección queda fijada para todo el lote, incluso si cambia otra vista.
+        v.method=resolveMethod()
+        if(!v.method){v.page=8;break}
+        v.auto=prefs.method==='auto'
+        v.stage=0
+        v.queue=arg?[Number(arg)]:catalog.filter(pending).map(a=>a.id)
+        v.origin=old;v.page=5;break
       case 'download':v.stage=1;break
       case 'files':v.stage=2;break
       case 'install':{
