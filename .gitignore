@@ -1,0 +1,15 @@
+.omx/
+.idea/
+.gradle/
+.kotlin/
+build/
+local.properties
+*.apk
+*.aab
+*.jks
+*.keystore
+*.pem
+.env*
+*.log
+*.backup.json
+captures/
