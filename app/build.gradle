@@ -1,0 +1,20 @@
+plugins {
+    id 'com.android.application' version '8.3.1'
+}
+
+android {
+    namespace 'io.github.d4vram369.updateit'
+    compileSdk 34
+    buildToolsVersion '36.0.0'
+    defaultConfig {
+        applicationId 'io.github.d4vram369.updateit'
+        minSdk 29
+        targetSdk 34
+        versionCode 1
+        versionName '0.1.0-dev'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
