@@ -7,6 +7,18 @@
     <queries>
         <package android:name="com.google.android.apps.nbu.files"/>
         <intent><action android:name="android.intent.action.VIEW_DOWNLOADS"/></intent>
+        <package android:name="io.github.d4vram369.feedvault"/>
+        <package android:name="com.d4vram.pillmate"/>
+        <package android:name="com.d4vram.ahorrapp"/>
+        <package android:name="com.d4vram.threadsvault"/>
+        <package android:name="com.d4vram.taptranslate"/>
+        <package android:name="com.d4vram.psychologger"/>
+        <package android:name="dev.d4vram.allowanceenhanced"/>
+        <package android:name="com.d4vram.fumitracking"/>
+        <package android:name="io.github.d4vram369.bloqueo400"/>
+        <package android:name="com.d4vram.whatsmicfix"/>
+        <package android:name="io.github.d4vram369.sendwithmirlo"/>
+        <package android:name="io.github.d4vram369.sinapsis"/>
     </queries>
     <application android:label="@string/app_name" android:icon="@drawable/updateit"
         android:allowBackup="false" android:usesCleartextTraffic="false"
