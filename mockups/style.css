@@ -72,3 +72,13 @@ footer b{color:#93e5d4;margin-right:8px;font:12px monospace}
 }
 @media(max-width:350px){.tools button{padding:0 6px;font-size:11px}.tools,strong{gap:4px}}
 @media(max-width:400px){.tools button{padding:0 7px;font-size:11px;white-space:nowrap}.tools,strong{gap:5px}strong svg{width:24px}}
+.badge{display:inline-block;font-size:11px;background:var(--soft);color:var(--lav);border-radius:8px;padding:2px 7px;margin-top:5px}
+.current{background:#51c69c20;color:var(--mint)}
+details{padding:12px 0;border-bottom:1px solid var(--rule)}
+details:last-child{border:0}
+summary{cursor:pointer;font-weight:650}
+summary small{padding-left:17px}
+details p{font-size:13px}
+.choices{margin-top:14px}
+.choices label{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}
+.choices input{width:20px;height:20px;margin:0;accent-color:var(--mint)}

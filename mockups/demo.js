@@ -24,7 +24,7 @@ const tabs = ['Apps','Backup','Ajustes','About Dev']
 const symbols = ['apps','backup','gear','dev']
 // La versión local es ficticia. Un valor vacío representa una app sin instalar.
 const catalog = [
-  ['FeedVault','2.0.4','2.0.3'], ['PillMate','2.1.1','2.1.0'], ['AhorrApp','1.3.0','1.2.0'],
+  ['FeedVault','2.0.4','2.0.2'], ['PillMate','2.1.1','2.1.0'], ['AhorrApp','1.3.0','1.2.0'],
   ['ThreadsVault','1.0.0','1.0.0'], ['TapTranslate','1.0','1.0'], ['PsychoLogger','1.4','1.4'],
   ['AllowancePrivacy','0.2.0','0.2.0'], ['Fumitracking','2.1.0','2.1.0'], ['Bloqueo400','1.2','1.2'],
   ['WhatsMicFix-LSPosed','1.4',''], ['sendwithmirlo-for-x-twitter','0.1.0','']
@@ -54,18 +54,17 @@ function list(v,query=''){
   return catalog.filter(a=>(!v.filter||(v.filter===1?pending(a):!installed[a.id]))&&a.name.toLowerCase().includes(query.toLowerCase())).map(a=>{
     const local=installed[a.id]
     const sub=pending(a)?`${local}　→　<em>${a.version}</em>`:local?local+' · Al día':'Sin instalar'
-    return button('app:'+a.id,`${a.image}<span class="grow"><b>${a.name}</b><small>${sub}</small></span>${local&&!pending(a)?'<em>'+icon('check')+'</em>':'<span class="round">'+icon('download')+'</span>'}`,'row')
+    return button('app:'+a.id,`${a.image}<span class="grow"><b>${a.name}</b><small>${sub}</small>${badge(a.id)}</span>${local&&!pending(a)?'<em>'+icon('check')+'</em>':'<span class="round">'+icon('download')+'</span>'}`,'row')
   }).join('')||'<p>Sin resultados en esta selección.</p>'
 }
 function detail(v){
   const a=catalog[v.id],local=installed[a.id]
-  return `<div class="center">${a.image}<h1>${a.name}</h1><p>D4vRAM369 · Canal estable</p></div>
+  return `<div class="center">${a.image}<h1>${a.name}</h1><p>D4vRAM369 · Canal estable</p>${badge(a.id)}</div>
     <div class="panel line" style="margin-top:14px;padding:14px 20px"><div><small>Instalada</small><b>${local||'Ninguna'}</b></div>${icon('next')}<div><small>Disponible</small><b><em>${a.version}</em></b></div></div>
     ${local===a.version?'<p class="center"><em>Estás al día</em></p>':button('queue:'+a.id,icon('download')+(local?'Actualizar':'Instalar')+' a '+a.version,'primary full')}
-    <h2>Novedades · v${a.version}</h2><div class="panel">
-    <p>${a.id===0?'Ahora puedes unirte al grupo de Telegram de D4vRAM Apps desde Ajustes. La invitación es opcional y puedes dejarla para más tarde.':'Consulta los cambios de esta versión en la publicación original.'}</p>
-    ${link(github+'/'+a.repo+'/releases','git','Ver en GitHub')}</div>
-    <h2>Seguimiento</h2><div class="panel">${toggle('app'+a.id,'bell','Avisar de nuevas versiones',prefs.bell?'':'Avisos globales desactivados',prefs['app'+a.id]!==false)}</div>`
+    ${historyView(a,local)}
+    <h2>Seguimiento</h2><div class="panel">${toggle('app'+a.id,'bell','Avisar de nuevas versiones',prefs.bell?'':'Avisos globales desactivados',prefs['app'+a.id]!==false)}</div>
+    ${button('edit','Editar etiquetas · Demo admin','chip full')}`
 }
 function settings(){
   return `<h2>Actualizaciones</h2><div class="panel">
@@ -89,11 +88,11 @@ const main=document.querySelector('main')
 const views=[0,4,2].map(page=>({page,id:0,filter:0,el:main.appendChild(document.createElement('article'))}))
 function render(v){
   const y=v.el.querySelector('.scroll')?.scrollTop||0
-  const p=v.page,title=[...tabs,'Detalle','Confirmación','Guía de donación'][p]
+  const p=v.page,title=[...tabs,'Detalle','Confirmación','Guía de donación','Etiquetas'][p]
   const bar=p===0?`${button('tab:3','<img src="icons/avatar.png" alt="About Dev">')}<b>Mis apps</b>${button('search',icon('search'),'','Buscar')}${button('sync',icon('sync'),'','Comprobar')}`:
     button('back',icon('back'),'','Volver')+title
   v.el.innerHTML=`<div class="phone"><div class="status">9:41<svg viewBox="0 0 53 15"><path fill="currentColor" d="M1 12 12 2v10zM17 4q6-5 12 0l-6 8zM35 4h13v7H35zM51 6v3"/></svg></div>
-    <div class="bar">${bar}</div><div class="scroll">${[home,backups,settings,about,detail,confirmView,guide][p](v)}</div>
+    <div class="bar">${bar}</div><div class="scroll">${[home,backups,settings,about,detail,confirmView,guide,editLabels][p](v)}</div>
     <nav>${tabs.map((t,i)=>button('tab:'+i,'<i>'+icon(symbols[i])+'</i>'+t,(p===6?3:p===4?0:p)===i?'active':'')).join('')}</nav></div>
     <footer><b>0${views.indexOf(v)+1}</b> ${p===0?'Mis aplicaciones':title}</footer>`
   v.el.querySelector('.scroll').scrollTop=y
@@ -120,7 +119,7 @@ document.querySelector('#reset').onclick=()=>location.reload()
 views.forEach(v=>{
   v.el.oninput=e=>{
     if(e.target.type==='search')v.el.querySelector('.list').innerHTML=list(v,e.target.value)
-    else prefs.interval=Number(e.target.value)
+    else if(e.target.tagName==='SELECT')prefs.interval=Number(e.target.value)
   }
   v.el.onclick=async e=>{
     const action=e.target.closest('button')?.dataset.action
@@ -128,7 +127,7 @@ views.forEach(v=>{
     const [key,arg]=action.split(':'),old=v.page
     switch(key){
       case 'tab':v.page=Number(arg);break
-      case 'back':v.page=old===6?3:old===5?v.origin:0;break
+      case 'back':v.page=old===7?4:old===6?3:old===5?v.origin:0;break
       case 'app':v.id=Number(arg);v.page=4;break
       case 'filter':v.filter=Number(arg);break
       case 'theme':light=!light;break
@@ -137,6 +136,17 @@ views.forEach(v=>{
       case 'search':v.search=!v.search;break
       case 'save':backup={...prefs,light};break
       case 'restore':v.queue='restore';v.origin=1;v.page=5;break
+      case 'edit':v.page=7;break
+      case 'publish':{
+        const chosen=[...v.el.querySelectorAll('.choices input:checked')].map(c=>labels[c.value])
+        if(chosen.includes('Activa')&&chosen.some(t=>['Archivada','En pausa','Mantenimiento inactivo','Reemplazada'].includes(t))){
+          toast(v,'Desmarca Activa antes de marcar una app inactiva')
+          return
+        }
+        tags[v.id]=chosen
+        v.page=4
+        break
+      }
       case 'guide':v.page=6;break
       case 'copy':
         try{await navigator.clipboard.writeText(coins[arg][2]);toast(v,'Dirección copiada · '+coins[arg][0])}
