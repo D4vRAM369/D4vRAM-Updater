@@ -18,7 +18,7 @@ final class Welcome {
                     + "Las pongo yo, D4vRAM, para contarte en qué punto está cada proyecto.\n\n"
                     + "Son iguales para todo el mundo y se renuevan en cada comprobación.",
             "Esta lista solo incluye mis proyectos para Android. Los programas de escritorio, extensiones, "
-                    + "bots y todo lo demás que publico están en mi GitHub."};
+                    + "scripts y todo lo demás que publico están en mi GitHub."};
     static final int STEPS = TITLES.length;
 
     private Welcome() {}
