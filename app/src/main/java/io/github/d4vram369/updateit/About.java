@@ -33,7 +33,7 @@ final class About {
         LinearLayout contact = a.card();
         a.entry(contact, R.drawable.ic_git, "GitHub · D4vRAM369", "", () -> a.open(GITHUB));
         a.entry(contact, R.drawable.ic_dev, "Repositorio de UpdateIt-D4vRAM", "",
-                () -> a.open(GITHUB + "/D4vRAM-UpdateIt"));
+                () -> a.open(GITHUB + "/D4vRAM-Updater"));
         a.entry(contact, R.drawable.ic_send, "Telegram · @D4vRAM369", "",
                 () -> a.open("https://t.me/D4vRAM369"));
 

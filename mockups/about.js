@@ -8,7 +8,7 @@ function about(){
   <p>Soy autodidacta y aprendo recurriendo a la práctica con IA. Cuando algo me complica el día, suelo acabar creando un script o una app. Comparto lo que construyo en GitHub.</p>
   <h2>Contacto y proyectos</h2><div class="panel">
   ${link(github,'git','GitHub · D4vRAM369')}
-  ${link(github+'/D4vRAM-UpdateIt','dev','Repositorio de UpdateIt-D4vRAM')}
+  ${link(github+'/D4vRAM-Updater','dev','Repositorio de UpdateIt-D4vRAM')}
   ${link('https://t.me/D4vRAM369','send','Telegram · @D4vRAM369')}</div>
   <h2>Apoya mi trabajo</h2><div class="panel">
   ${link('https://www.buymeacoffee.com/D4vRAM369','cup','Buy Me a Coffee')}
