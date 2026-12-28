@@ -1,5 +1,7 @@
 [Español](README.md) · **English**
 
+<p align="center"><img src="images/icono.png" alt="D4vRAM-Updater icon" width="160"></p>
+
 # D4vRAM-Updater
 
 Browse, install and update [D4vRAM369’s Android apps](https://github.com/D4vRAM369) from GitHub Releases in one place. No account required. Runs on Android 10 and later.

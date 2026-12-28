@@ -1,5 +1,7 @@
 [English](README-EN.md) · **Español**
 
+<p align="center"><img src="images/icono.png" alt="Icono de D4vRAM-Updater" width="160"></p>
+
 # D4vRAM-Updater
 
 Un solo catálogo para descubrir, instalar y actualizar las aplicaciones Android de [D4vRAM369](https://github.com/D4vRAM369) desde GitHub Releases. Sin cuenta obligatoria. Compatible con Android 10 o superior.
