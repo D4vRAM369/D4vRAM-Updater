@@ -1,5 +1,6 @@
 package io.github.d4vram369.updateit;
 
+import android.net.Uri;
 import android.Manifest;
 import android.app.AlertDialog;
 import android.content.*;
@@ -69,6 +70,26 @@ public final class MainActivity extends Screen {
         state.putInt("filter",filter);
         state.putString("query",query);
         if(selected!=null) state.putString("repo",selected.optString("repo"));
+    }
+    // Android termina de instalar después de cerrar su confirmación, cuando onResume ya ha pasado.
+    private final BroadcastReceiver packages=new BroadcastReceiver(){
+        @Override public void onReceive(Context context,Intent intent){
+            Uri changed=intent.getData();
+            if(changed==null)return;
+            for(JSONObject app:apps)
+                if(app.optString("packageName").equals(changed.getSchemeSpecificPart())){ refreshPage(); return; }
+        }
+    };
+    @Override protected void onStart(){
+        super.onStart();
+        IntentFilter changes=new IntentFilter(Intent.ACTION_PACKAGE_ADDED);
+        changes.addAction(Intent.ACTION_PACKAGE_REMOVED);
+        changes.addDataScheme("package");
+        registerReceiver(packages,changes);
+    }
+    @Override protected void onStop(){
+        unregisterReceiver(packages);
+        super.onStop();
     }
     @Override protected void onResume(){
         super.onResume();
