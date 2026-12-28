@@ -10,7 +10,7 @@ Un solo catálogo para descubrir, instalar y actualizar las aplicaciones Android
 
 ## Qué puedes probar
 
-- Consulta las 12 aplicaciones del catálogo, busca por nombre y filtra las que tienen novedades o te faltan por instalar.
+- Consulta las aplicaciones del catálogo, busca por nombre y filtra las que tienen novedades o te faltan por instalar.
 - Abre una ficha para comparar versiones, desplegar las notas de cada publicación y activar o silenciar avisos.
 - Elige comprobaciones cada 6, 12 o 24 horas. La primera consulta establece la referencia sin avisarte de todo el historial. Android decide el momento exacto de las comprobaciones periódicas.
 - Activa el tema claro, las versiones preliminares o las descargas solo por Wi-Fi. Exporta tus preferencias como JSON desde Backup y revisa el resumen antes de restaurar.
@@ -29,6 +29,16 @@ Si eliges Files, D4vRAM-Updater te muestra estos pasos al terminar la descarga:
 
 «Actualizar todo» abre una lista de pendientes. Toca la descarga de cada elemento y confirma cada instalación en Android. D4vRAM-Updater comprueba origen, paquete, certificado, compatibilidad y código de versión. Un APK descargado sigue pendiente hasta que cambie la versión instalada. Las protecciones de Android y Play Protect siguen activas.
 
+## Descargar
+
+Descarga el APK desde [Releases](https://github.com/D4vRAM369/D4vRAM-Updater/releases/latest) y ábrelo en el móvil. Android te pedirá permiso para instalar desde el navegador o el gestor de archivos que uses.
+
+Huella SHA-256 del certificado de firma:
+
+```text
+f55b2d0f229fd92ebf7aa88f09781a4c1354a86ba58721f29119e30f9ca66945
+```
+
 ## Compilar y probar
 
 Usa JDK 17, Android SDK Platform 34 y Build Tools 36.0.0. Configura ANDROID_HOME para que apunte al SDK.
@@ -38,10 +48,14 @@ Usa JDK 17, Android SDK Platform 34 y Build Tools 36.0.0. Configura ANDROID_HOME
 sh tests/check.sh
 ```
 
-En Windows usa `gradlew.bat` para Gradle. El APK de pruebas se genera en `app/build/outputs/apk/debug/app-debug.apk`. La firma de depuración es local. No hay una versión de producción publicada.
+En Windows usa `gradlew.bat` para Gradle. El APK de pruebas se genera en `app/build/outputs/apk/debug/app-debug.apk`. La firma de depuración es local y no sirve para actualizar la versión publicada.
 
 ## Datos y mantenimiento
 
-La aplicación consulta en GitHub los repositorios del catálogo. Cada app puede llevar etiquetas de estado, como «Activa» o «En pausa». Las publica el autor desde la propia app en un [archivo público](https://github.com/D4vRAM369/D4vRAM-Updater-labels) y se actualizan en cada comprobación. La comparación con los paquetes instalados se hace en el dispositivo. El backup excluye credenciales, APK y datos de otras apps.
+La aplicación consulta en GitHub los repositorios del catálogo. Cada app puede llevar etiquetas de estado, como «Activa» o «En pausa». Las publica el autor desde la propia app en un [archivo público](https://github.com/D4vRAM369/D4vRAM-Updater-labels) y se actualizan en cada comprobación. Las apps nuevas se descubren cada día a partir de los repositorios públicos que publican un APK. La app comprueba novedades una vez al día y permite cuatro comprobaciones manuales cada 24 horas. La comparación con los paquetes instalados se hace en el dispositivo. El backup excluye credenciales, APK y datos de otras apps.
 
 La [maqueta HTML](mockups/index.html) sigue disponible para comparar el diseño. Abre el archivo localmente junto con su carpeta de recursos. Sus datos son simulados.
+
+## Licencia
+
+[GPL-3.0](LICENSE).
