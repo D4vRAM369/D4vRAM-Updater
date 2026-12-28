@@ -27,7 +27,7 @@ final class About {
         profile.addView(a.text("Android · Python · Linux", 13, a.muted, false),-2,-2);
         a.body.addView(profile);
         a.paragraph("Soy autodidacta y aprendo creando. Cuando algo me complica el día, "
-                + "suelo acabar escribiendo un script o una app. Comparto lo que construyo en GitHub.");
+                + "suelo acabar creando un script o una app. Comparto lo que construyo en GitHub.");
 
         a.section("Contacto y proyectos");
         LinearLayout contact = a.card();

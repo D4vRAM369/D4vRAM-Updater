@@ -5,7 +5,7 @@ const coins=[
 ]
 function about(){
   return `<div class="center"><img src="icons/avatar.png" alt=""><h1>D4vRAM</h1><p>Android · Python · Linux</p></div>
-  <p>Soy autodidacta y aprendo creando. Cuando algo me complica el día, suelo acabar escribiendo un script o una app. Comparto lo que construyo en GitHub.</p>
+  <p>Soy autodidacta y aprendo creando. Cuando algo me complica el día, suelo acabar creando un script o una app. Comparto lo que construyo en GitHub.</p>
   <h2>Contacto y proyectos</h2><div class="panel">
   ${link(github,'git','GitHub · D4vRAM369')}
   ${link(github+'/D4vRAM-UpdateIt','dev','Repositorio de UpdateIt-D4vRAM')}
