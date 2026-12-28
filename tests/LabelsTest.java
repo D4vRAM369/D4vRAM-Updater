@@ -12,7 +12,8 @@ public class LabelsTest {
    if(inactive[0]||!inactive[2])throw new AssertionError("coincidencia parcial");
    same("",Labels.clean("")); same("",Labels.clean("Inventada")); same("Vieja",Labels.clean("Vieja · Inventada"));
    same("Activa",Labels.clean("Activa · Activa")); same("Activa · En pausa",Labels.clean("En pausa · Activa"));
-   System.out.println("9 label checks passed");
+   if(Labels.MEANINGS.length!=Labels.ALL.length)throw new AssertionError("etiqueta sin explicación");
+   System.out.println("10 label checks passed");
  }
  static void same(String expected,String actual){ if(!expected.equals(actual))throw new AssertionError(actual); }
 }

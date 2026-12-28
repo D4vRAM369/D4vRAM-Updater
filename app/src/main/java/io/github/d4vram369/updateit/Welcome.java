@@ -25,7 +25,7 @@ final class Welcome {
             "Esta lista solo incluye mis proyectos para Android. Los programas de escritorio, extensiones, "
                     + "scripts y todo lo demás que publico están en mi GitHub."};
     static final int STEPS = TITLES.length;
-    private static final int ALERTS = 3;
+    private static final int LABELS = 2, ALERTS = 3;
 
     private Welcome() {}
 
@@ -43,6 +43,8 @@ final class Welcome {
         text.setLineSpacing(a.dp(5), 1);
         box.addView(text, -1, -2);
         a.body.addView(box, -1, -2);
+        if (step == LABELS)
+            a.entry(a.card(), R.drawable.ic_apps, "Qué significa cada etiqueta", "", a::labelGuide);
         if (step == STEPS - 1)
             a.entry(a.card(), R.drawable.ic_git, "Ver todos mis proyectos", "github.com/D4vRAM369",
                     () -> a.open("https://github.com/D4vRAM369?tab=repositories"));

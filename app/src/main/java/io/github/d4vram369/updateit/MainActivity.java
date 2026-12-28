@@ -400,6 +400,13 @@ public final class MainActivity extends Screen {
             ((LinearLayout.LayoutParams)install.getLayoutParams()).topMargin=dp(12);
         }else if(item.latest!=null && item.latest.optString("url").isEmpty())paragraph("Sin APK único compatible");
         else paragraph(item.status());
+        if(!item.labels.isEmpty()){
+            section("Estado del proyecto");
+            LinearLayout state=card();
+            boolean[] chosen=Labels.chosen(item.labels);
+            for(int i=0;i<chosen.length;i++)if(chosen[i])entry(state,0,Labels.ALL[i],Labels.MEANINGS[i],null);
+            entry(state,0,"Ver todas las etiquetas","",this::labelGuide);
+        }
         section("Seguimiento");
         LinearLayout follow=card();
         toggle(follow,"notify:"+item.repo,R.drawable.ic_bell,"Avisar de novedades","",true);
@@ -463,6 +470,16 @@ public final class MainActivity extends Screen {
         return web;
     }
     private static String css(int color){ return String.format(Locale.ROOT,"#%06x",color&0xffffff); }
+
+    void labelGuide(){
+        StringBuilder all=new StringBuilder();
+        for(int i=0;i<Labels.ALL.length;i++)
+            all.append("<b>").append(Labels.ALL[i]).append("</b><br>").append(Labels.MEANINGS[i]).append("<br><br>");
+        all.append("Pueden combinarse. Solo informan: no borran, bloquean ni actualizan ninguna app.");
+        new AlertDialog.Builder(this).setTitle("Qué significa cada etiqueta")
+            .setMessage(android.text.Html.fromHtml(all.toString(),android.text.Html.FROM_HTML_MODE_LEGACY))
+            .setPositiveButton("Entendido",null).show();
+    }
 
     private void editLabels(Item item){
         boolean[] chosen=Labels.chosen(item.labels);
@@ -552,6 +569,7 @@ public final class MainActivity extends Screen {
         section("Acerca de");
         c=card();
         entry(c,R.drawable.ic_heart,"Cómo funciona","Instalación, etiquetas y catálogo",()->welcome(0));
+        entry(c,R.drawable.ic_apps,"Etiquetas de estado","Qué significa cada una",this::labelGuide);
         entry(c,R.drawable.ic_dev,"About Dev","D4vRAM · Contacto y apoyo",()->go(3));
     }
 

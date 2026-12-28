@@ -8,6 +8,16 @@ import java.util.List;
 final class Labels {
     static final String[] ALL = {"Activa", "Vieja", "Mantenimiento inactivo", "En pausa",
             "Experimental", "Solo correcciones", "Reemplazada", "Archivada"};
+    // Mismo orden que ALL. Los README explican lo mismo: si cambias un texto, cámbialo también allí.
+    static final String[] MEANINGS = {
+            "Sigo trabajando en ella. Puedes esperar mejoras y correcciones.",
+            "Es un proyecto antiguo. Puede ir peor en versiones recientes de Android.",
+            "No la estoy manteniendo. Si algo falla, puede que no se arregle.",
+            "El desarrollo está parado por ahora. Puedes usarla, pero las novedades tardarán.",
+            "Está en pruebas. Puede fallar o cambiar bastante entre versiones.",
+            "Arreglo errores, sin añadir funciones. Lo que ves es lo que seguirá habiendo.",
+            "Otra app ocupa su lugar. Te conviene pasar a la nueva.",
+            "El proyecto está cerrado. No habrá más versiones."};
     static final String SEPARATOR = " · ";
 
     private Labels() {}
