@@ -4,9 +4,9 @@
 
 Un solo catálogo para descubrir, instalar y actualizar las aplicaciones Android de [D4vRAM369](https://github.com/D4vRAM369) desde GitHub Releases. Sin cuenta obligatoria. Compatible con Android 10 o superior.
 
-**En desarrollo · 0.1.0-dev**. La interfaz está en español. La traducción de la aplicación al inglés está prevista para el cierre del desarrollo.
+La interfaz está en español. La traducción al inglés está prevista para más adelante.
 
-<img src="docs/android/catalogo.png" alt="Catálogo Android" width="270"> <img src="docs/android/verificacion.png" alt="APK de PillMate verificado" width="270">
+<img src="images/catalogo.png" alt="Catálogo Android" width="270"> <img src="images/notas.png" alt="Notas de versión con imágenes" width="270">
 
 ## Qué puedes probar
 

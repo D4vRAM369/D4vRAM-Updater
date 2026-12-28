@@ -4,9 +4,9 @@
 
 Browse, install and update [D4vRAM369’s Android apps](https://github.com/D4vRAM369) from GitHub Releases in one place. No account required. Runs on Android 10 and later.
 
-**Development build · 0.1.0-dev**. The app currently uses Spanish. English localization is scheduled for the final development phase.
+The app currently uses Spanish. English localization is planned for later.
 
-<img src="docs/android/catalogo.png" alt="Android catalog" width="270"> <img src="docs/android/verificacion.png" alt="Verified PillMate APK" width="270">
+<img src="images/catalogo.png" alt="Android catalog" width="270"> <img src="images/notas.png" alt="Release notes with images" width="270">
 
 ## Try it out
 
