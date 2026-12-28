@@ -26,7 +26,7 @@ final class About {
         profile.addView(name,-2,-2);
         profile.addView(a.text("Android · Python · Linux", 13, a.muted, false),-2,-2);
         a.body.addView(profile);
-        a.paragraph("Soy autodidacta y aprendo creando. Cuando algo me complica el día, "
+        a.paragraph("Soy autodidacta y aprendo recurriendo a la práctica con IA. Cuando algo me complica el día, "
                 + "suelo acabar creando un script o una app. Comparto lo que construyo en GitHub.");
 
         a.section("Contacto y proyectos");
