@@ -126,6 +126,18 @@ public final class MainActivity extends Screen {
     }
     private void check(boolean force){
         if(syncing)return;
+        // El autor necesita comprobar lo que acaba de publicar.
+        if(force && !Publisher.enabled(this)){
+            if(getSystemService(android.net.ConnectivityManager.class).getActiveNetwork()==null){ toast("Sin conexión a Internet."); return; }
+            String log=prefs.getString("checks","");
+            long now=System.currentTimeMillis();
+            if(Quota.left(log,now)==0){
+                toast("Has llegado a las "+Quota.MAX+" comprobaciones diarias. Podrás repetir a las "
+                    +DateFormat.format("HH:mm",Quota.next(log))+".");
+                return;
+            }
+            prefs.edit().putString("checks",Quota.use(log,now)).apply();
+        }
         syncing=true;
         if(force)refreshPage();
         Sync.refresh(this,force,()->{
