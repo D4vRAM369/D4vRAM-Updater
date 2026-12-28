@@ -52,20 +52,37 @@ public final class Installer {
 
     private static String resolve(Context context, String preference) {
         PackageManager pm = context.getPackageManager();
-        boolean auto = "auto".equals(preference);
-        if ((auto || "files".equals(preference)) && pm.getLaunchIntentForPackage(FILES) != null)
-            return "files";
-        if (auto || "native".equals(preference)) {
-            try {
-                if (pm.getPackageInstaller() != null) return "native";
-            } catch (UnsupportedOperationException unavailable) {
-                // Solo la ausencia del servicio permite probar la siguiente vía.
-            }
+        boolean nativeInstaller = false;
+        try {
+            nativeInstaller = pm.getPackageInstaller() != null;
+        } catch (UnsupportedOperationException unavailable) {
+            // Solo la ausencia del servicio permite probar la siguiente vía.
         }
-        if ((auto || "system".equals(preference))
-                && new Intent(DownloadManager.ACTION_VIEW_DOWNLOADS).resolveActivity(pm) != null)
-            return "system";
+        return route(preference, nativeInstaller, pm.getLaunchIntentForPackage(FILES) != null,
+                new Intent(DownloadManager.ACTION_VIEW_DOWNLOADS).resolveActivity(pm) != null);
+    }
+
+    // El instalador nativo va primero porque es el único que no obliga a buscar el archivo.
+    static String route(String preference, boolean nativeInstaller, boolean files, boolean system) {
+        boolean auto = "auto".equals(preference);
+        if (nativeInstaller && (auto || "native".equals(preference))) return "native";
+        if (files && (auto || "files".equals(preference))) return "files";
+        if (system && (auto || "system".equals(preference))) return "system";
         return "";
+    }
+
+    static String steps(String route, String filename) {
+        if ("files".equals(route))
+            return "En Files de Google:\n\n"
+                    + "1. Baja y toca Almacenamiento interno.\n"
+                    + "2. Entra en Download (o Descargas) y después en UpdateIt.\n"
+                    + "3. Toca " + filename + "\n"
+                    + "4. Pulsa Instalar.\n\n"
+                    + "Si Android pide permiso para Files, actívalo y vuelve atrás.";
+        return "1. Abre la carpeta Descargas → UpdateIt.\n"
+                + "2. Toca " + filename + "\n"
+                + "3. Pulsa Instalar.\n\n"
+                + "Si Android pide permiso para este gestor, actívalo y vuelve atrás.";
     }
 
     private static String title(String route) {
@@ -107,7 +124,7 @@ public final class Installer {
         }
         String explanation = "native".equals(route)
                 ? "Android te pedirá confirmar la instalación."
-                : "Abre el APK en Descargas → UpdateIt y confirma en Android.";
+                : "Tendrás que buscar y abrir el APK. Al terminar la descarga verás los pasos.";
         new AlertDialog.Builder(activity).setTitle(repo)
                 .setMessage(("auto".equals(method) ? "Automático → " : "") + title(route)
                         + "\n\n" + explanation + "\n\nPlay Protect puede analizar o bloquear el APK.")
@@ -169,8 +186,7 @@ public final class Installer {
 
     private static void openDownloads(Activity activity, String route, String filename, Runnable finished) {
         new AlertDialog.Builder(activity).setTitle("APK verificado")
-                .setMessage("En Descargas → UpdateIt, abre\n" + filename + "\n\n"
-                        + "Android puede pedir permiso para instalar desde este gestor.")
+                .setMessage(steps(route, filename))
                 .setPositiveButton("files".equals(route) ? "Abrir Files de Google" : "Abrir Descargas",
                         (dialog, which) -> {
                             Intent intent = "files".equals(route)
@@ -399,6 +415,10 @@ public final class Installer {
                 message(context, "Espacio insuficiente para instalar.");
             } else if (status == PackageInstaller.STATUS_FAILURE_BLOCKED) {
                 message(context, "Android ha bloqueado la instalación.");
+            } else if (status == PackageInstaller.STATUS_FAILURE) {
+                // Error sin causa concreta: Files puede servir. Un bloqueo o un rechazo nunca llegan aquí.
+                message(context, "Android no pudo instalar este APK. Puedes probar con Files de Google "
+                        + "en Ajustes → Método de instalación.");
             } else {
                 message(context, "Android no pudo instalar este APK.");
             }

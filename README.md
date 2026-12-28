@@ -18,7 +18,14 @@ Un solo catálogo para descubrir, instalar y actualizar las aplicaciones Android
 
 ## Instalación de aplicaciones
 
-En **Ajustes → Método de instalación**, Automático prioriza Files de Google, después el instalador nativo y por último el gestor de archivos del sistema. También puedes fijar uno de los tres. Con un gestor, busca el APK en Descargas → UpdateIt.
+En **Ajustes → Método de instalación**, Automático prioriza el instalador nativo: confirmas en Android sin buscar ningún archivo. La primera vez tendrás que permitir que UpdateIt instale aplicaciones. Files de Google y el gestor de archivos del sistema quedan como alternativas y puedes fijar cualquiera de los tres.
+
+Si eliges Files, UpdateIt te muestra estos pasos al terminar la descarga:
+
+1. En Files, baja y toca **Almacenamiento interno**.
+2. Entra en **Download** (o Descargas) y después en **UpdateIt**.
+3. Toca el archivo que te indica el aviso.
+4. Pulsa **Instalar**. Si Android pide permiso para Files, actívalo y vuelve atrás.
 
 «Actualizar todo» abre una lista de pendientes. Toca la descarga de cada elemento y confirma cada instalación en Android. UpdateIt comprueba origen, paquete, certificado, compatibilidad y código de versión. Un APK descargado sigue pendiente hasta que cambie la versión instalada. Las protecciones de Android y Play Protect siguen activas.
 
