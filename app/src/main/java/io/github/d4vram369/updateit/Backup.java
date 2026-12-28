@@ -58,7 +58,7 @@ final class Backup {
         Intent picker = new Intent(request == EXPORT ? Intent.ACTION_CREATE_DOCUMENT : Intent.ACTION_OPEN_DOCUMENT)
                 .setType(request == EXPORT ? "application/json" : "*/*")
                 .addCategory(Intent.CATEGORY_OPENABLE);
-        if (request == EXPORT) picker.putExtra(Intent.EXTRA_TITLE, "UpdateIt.backup.json");
+        if (request == EXPORT) picker.putExtra(Intent.EXTRA_TITLE, "D4vRAM-Updater.backup.json");
         try {
             a.startActivityForResult(picker, request);
         } catch (ActivityNotFoundException unavailable) {
@@ -118,7 +118,7 @@ final class Backup {
                         ? "Copia ilegible, incompatible o mayor de 64 KiB. Se conservan tus ajustes."
                         : "No se pudo guardar la copia. Revisa el espacio y los permisos."));
             }
-        }, "UpdateIt-Backup").start();
+        }, "D4vRAM-Updater-Backup").start();
     }
 
     // Rechazar claves repetidas, tipos convertibles y documentos anidados antes de tocar los ajustes.

@@ -454,7 +454,7 @@ public final class MainActivity extends Screen {
         section("Método de instalación");
         LinearLayout c=card();
         String[] descriptions={"Instalador nativo, Files y gestor del sistema, en ese orden.",
-            "Recomendado. Confirma en Android sin buscar el archivo.","Alternativa. Buscas el APK siguiendo unos pasos.","Busca el APK en Descargas → UpdateIt."};
+            "Recomendado. Confirma en Android sin buscar el archivo.","Alternativa. Buscas el APK siguiendo unos pasos.","Busca el APK en Descargas → D4vRAM-Updater."};
         for(int i=0;i<methods.length;i++){
             String id=methods[i];
             boolean active=method().equals(id);

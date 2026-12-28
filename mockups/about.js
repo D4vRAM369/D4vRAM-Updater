@@ -8,7 +8,7 @@ function about(){
   <p>Soy autodidacta y aprendo recurriendo a la práctica con IA. Cuando algo me complica el día, suelo acabar creando un script o una app. Comparto lo que construyo en GitHub.</p>
   <h2>Contacto y proyectos</h2><div class="panel">
   ${link(github,'git','GitHub · D4vRAM369')}
-  ${link(github+'/D4vRAM-Updater','dev','Repositorio de UpdateIt-D4vRAM')}
+  ${link(github+'/D4vRAM-Updater','dev','Repositorio de D4vRAM-Updater')}
   ${link('https://t.me/D4vRAM369','send','Telegram · @D4vRAM369')}</div>
   <h2>Apoya mi trabajo</h2><div class="panel">
   ${link('https://www.buymeacoffee.com/D4vRAM369','cup','Buy Me a Coffee')}
@@ -29,7 +29,7 @@ function guide(){
   <h2>2. Si necesitas comprar</h2><p>Comprueba que el proveedor esté autorizado en tu país y permita retirar a la red elegida. En «Comprar», elige moneda e importe. Revisa el cambio, las comisiones y el mínimo de retirada antes de aceptar. El precio puede variar y puedes perder dinero.</p>
   <h2>3. Copia la dirección</h2><p>En About Dev, pulsa el icono de copia junto a la moneda. En tu cartera, elige «Enviar» y pega la dirección. Usa BTC en Bitcoin, SOL en Solana o ETH en Ethereum Mainnet. Si la red o el formato de dirección no son compatibles, detente.</p>
   <h2>4. Revisa antes de enviar</h2><p>Compara la dirección completa con la publicada en mi perfil de Buy Me a Coffee. Comprueba importe y coste de red. En donaciones pequeñas, especialmente con ETH, la comisión podría superar la donación. Solo confirma si todo coincide.</p>
-  <div class="panel" style="margin-top:14px"><p>Los envíos confirmados suelen ser irreversibles. Nunca compartas claves privadas ni palabras de recuperación. UpdateIt-D4vRAM nunca te las pedirá.</p>
+  <div class="panel" style="margin-top:14px"><p>Los envíos confirmados suelen ser irreversibles. Nunca compartas claves privadas ni palabras de recuperación. D4vRAM-Updater nunca te las pedirá.</p>
   ${link('https://www.buymeacoffee.com/D4vRAM369','cup','Contrastar direcciones')}
   ${link('https://ethereum.org/es/security/','check','Seguridad de la cartera')}</div>
   ${button('back','Volver a About Dev','primary full')}`

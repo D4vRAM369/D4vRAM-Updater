@@ -198,7 +198,7 @@ public final class Sync {
         conn.setConnectTimeout(8000);
         conn.setReadTimeout(12000);
         conn.setInstanceFollowRedirects(false);
-        conn.setRequestProperty("User-Agent", "UpdateIt-D4vRAM");
+        conn.setRequestProperty("User-Agent", "D4vRAM-Updater");
         if (etag != null) conn.setRequestProperty("If-None-Match", etag);
         return conn;
     }

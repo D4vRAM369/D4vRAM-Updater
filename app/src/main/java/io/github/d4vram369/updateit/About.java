@@ -32,7 +32,7 @@ final class About {
         a.section("Contacto y proyectos");
         LinearLayout contact = a.card();
         a.entry(contact, R.drawable.ic_git, "GitHub · D4vRAM369", "", () -> a.open(GITHUB));
-        a.entry(contact, R.drawable.ic_dev, "Repositorio de UpdateIt-D4vRAM", "",
+        a.entry(contact, R.drawable.ic_dev, "Repositorio de D4vRAM-Updater", "",
                 () -> a.open(GITHUB + "/D4vRAM-Updater"));
         a.entry(contact, R.drawable.ic_send, "Telegram · @D4vRAM369", "",
                 () -> a.open("https://t.me/D4vRAM369"));
@@ -113,7 +113,7 @@ final class About {
                 + "la comisión podría superar la donación. Solo confirma si todo coincide.");
         LinearLayout safety = a.card();
         TextView warning = a.text("Los envíos confirmados suelen ser irreversibles. Nunca compartas claves "
-                + "privadas ni palabras de recuperación. UpdateIt-D4vRAM nunca te las pedirá.", 15, a.ink, false);
+                + "privadas ni palabras de recuperación. D4vRAM-Updater nunca te las pedirá.", 15, a.ink, false);
         a.pad(warning, 0, 10);
         safety.addView(warning);
         a.entry(safety, R.drawable.ic_cup, "Contrastar direcciones", "", () -> a.open(COFFEE));

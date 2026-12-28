@@ -1,6 +1,6 @@
 [Español](README.md) · **English**
 
-# UpdateIt-D4vRAM
+# D4vRAM-Updater
 
 Browse, install and update [D4vRAM369’s Android apps](https://github.com/D4vRAM369) from GitHub Releases in one place. No account required. Runs on Android 10 and later.
 
@@ -18,16 +18,16 @@ Browse, install and update [D4vRAM369’s Android apps](https://github.com/D4vRA
 
 ## Installing apps
 
-Under **Ajustes → Método de instalación**, automatic mode uses the native Android installer first, so you confirm without looking for a file. The first time, you need to allow UpdateIt to install apps. Files by Google and the system file manager remain as alternatives, and you can select any of the three.
+Under **Ajustes → Método de instalación**, automatic mode uses the native Android installer first, so you confirm without looking for a file. The first time, you need to allow D4vRAM-Updater to install apps. Files by Google and the system file manager remain as alternatives, and you can select any of the three.
 
-If you choose Files, UpdateIt shows these steps after the download:
+If you choose Files, D4vRAM-Updater shows these steps after the download:
 
 1. In Files, scroll down and tap **Internal storage**.
-2. Open **Download**, then **UpdateIt**.
+2. Open **Download**, then **D4vRAM-Updater**.
 3. Tap the file named in the message.
 4. Tap **Install**. If Android asks for permission for Files, turn it on and go back.
 
-“Actualizar todo” opens the pending list. Tap the download icon for each item and confirm each installation in Android. UpdateIt checks the source, package, signing certificate, compatibility and version code. Downloaded files remain pending until Android reports an updated version. Android protections and Play Protect stay active.
+“Actualizar todo” opens the pending list. Tap the download icon for each item and confirm each installation in Android. D4vRAM-Updater checks the source, package, signing certificate, compatibility and version code. Downloaded files remain pending until Android reports an updated version. Android protections and Play Protect stay active.
 
 ## Build and test
 

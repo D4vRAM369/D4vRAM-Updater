@@ -25,7 +25,7 @@ public class InstallerTest {
    route("","files",true,false,true);
    route("system","system",true,true,true);
    String steps=Installer.steps("files","PillMate-20 (1).apk");
-   for(String part:new String[]{"1.","Almacenamiento interno","Download","UpdateIt","PillMate-20 (1).apk","Instalar"})
+   for(String part:new String[]{"1.","Almacenamiento interno","Download","D4vRAM-Updater","PillMate-20 (1).apk","Instalar"})
      if(!steps.contains(part))throw new AssertionError("falta en los pasos: "+part);
    if(Installer.steps("system","a.apk").contains("Almacenamiento interno"))throw new AssertionError("pasos de Files en otro gestor");
    System.out.println("22 checks passed");

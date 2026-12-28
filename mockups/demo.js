@@ -70,7 +70,7 @@ const methods={
   auto:['Automático','Prioriza Files, después el instalador nativo y por último el gestor del sistema.'],
   files:['Files de Google','Abre el APK desde Descargas en Files.'],
   native:['Instalador nativo','Confirma directamente en Android, sin buscar el archivo.'],
-  system:['Gestor de archivos del sistema','Busca el APK en Descargas → UpdateIt.']
+  system:['Gestor de archivos del sistema','Busca el APK en Descargas → D4vRAM-Updater.']
 }
 // La disponibilidad representa al dispositivo de prueba y no forma parte del backup.
 const devices=[
@@ -136,11 +136,11 @@ function confirmView(v){
   }).join('')
   const method=v.method
   const native=method==='native'
-  const source=native?'UpdateIt-D4vRAM':methods[method][0]
+  const source=native?'D4vRAM-Updater':methods[method][0]
   const stages=[
-    ['Preparar actualizaciones',native?'Tras verificar el APK, Android te pedirá confirmar la instalación.':'Guardaremos cada APK verificado en Descargas → UpdateIt.','download','Descargar y verificar','download']
+    ['Preparar actualizaciones',native?'Tras verificar el APK, Android te pedirá confirmar la instalación.':'Guardaremos cada APK verificado en Descargas → D4vRAM-Updater.','download','Descargar y verificar','download']
   ]
-  if(!native)stages.push(['Listo para instalar','Entra en Descargas → UpdateIt y toca cada APK.','files',method==='files'?'Abrir Files de Google':'Abrir gestor del sistema','open'])
+  if(!native)stages.push(['Listo para instalar','Entra en Descargas → D4vRAM-Updater y toca cada APK.','files',method==='files'?'Abrir Files de Google':'Abrir gestor del sistema','open'])
   stages.push(['Confirmación de Android','Simula la confirmación del primer APK de la lista. Si cancelas, las aplicaciones restantes seguirán pendientes.','install','Confirmar '+catalog[v.queue[0]].name,'check'])
   const [title,description,action,label,symbol]=stages[v.stage]
   return `<h2>Simulación · Paso ${v.stage+1} de ${stages.length}</h2><h1>${title}</h1>

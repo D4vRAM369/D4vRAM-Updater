@@ -75,11 +75,11 @@ public final class Installer {
         if ("files".equals(route))
             return "En Files de Google:\n\n"
                     + "1. Baja y toca Almacenamiento interno.\n"
-                    + "2. Entra en Download (o Descargas) y después en UpdateIt.\n"
+                    + "2. Entra en Download (o Descargas) y después en D4vRAM-Updater.\n"
                     + "3. Toca " + filename + "\n"
                     + "4. Pulsa Instalar.\n\n"
                     + "Si Android pide permiso para Files, actívalo y vuelve atrás.";
-        return "1. Abre la carpeta Descargas → UpdateIt.\n"
+        return "1. Abre la carpeta Descargas → D4vRAM-Updater.\n"
                 + "2. Toca " + filename + "\n"
                 + "3. Pulsa Instalar.\n\n"
                 + "Si Android pide permiso para este gestor, actívalo y vuelve atrás.";
@@ -108,7 +108,7 @@ public final class Installer {
         }
         if ("native".equals(route) && !activity.getPackageManager().canRequestPackageInstalls()) {
             new AlertDialog.Builder(activity).setTitle("Autorizar el instalador")
-                    .setMessage("Android necesita tu permiso para instalar desde UpdateIt-D4vRAM. "
+                    .setMessage("Android necesita tu permiso para instalar desde D4vRAM-Updater. "
                             + "Si decides concederlo, vuelve y pulsa de nuevo para instalar.")
                     .setPositiveButton("Abrir ajustes", (dialog, which) -> {
                         try {
@@ -181,7 +181,7 @@ public final class Installer {
                     finished.run();
                 }
             });
-        }, "UpdateIt-APK").start();
+        }, "D4vRAM-Updater-APK").start();
     }
 
     private static void openDownloads(Activity activity, String route, String filename, Runnable finished) {
@@ -196,7 +196,7 @@ public final class Installer {
                                 if (intent == null) throw new ActivityNotFoundException();
                                 activity.startActivity(intent);
                             } catch (ActivityNotFoundException | SecurityException unavailable) {
-                                message(activity, "Abre el archivo en Descargas → UpdateIt con tu gestor.");
+                                message(activity, "Abre el archivo en Descargas → D4vRAM-Updater con tu gestor.");
                             }
                         })
                 .setNegativeButton("Más tarde", null)
@@ -330,7 +330,7 @@ public final class Installer {
         ContentValues values = new ContentValues();
         values.put(MediaStore.Downloads.DISPLAY_NAME, name);
         values.put(MediaStore.Downloads.MIME_TYPE, "application/vnd.android.package-archive");
-        values.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/UpdateIt/");
+        values.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/D4vRAM-Updater/");
         values.put(MediaStore.Downloads.IS_PENDING, 1);
         Uri item = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
         require(item != null, "No se pudo crear el archivo en Descargas.");

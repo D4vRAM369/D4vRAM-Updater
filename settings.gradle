@@ -4,5 +4,5 @@ pluginManagement {
 dependencyResolutionManagement {
     repositories { google(); mavenCentral() }
 }
-rootProject.name = 'UpdateIt-D4vRAM'
+rootProject.name = 'D4vRAM-Updater'
 include ':app'
