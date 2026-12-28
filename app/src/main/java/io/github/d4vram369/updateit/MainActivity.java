@@ -32,15 +32,7 @@ public final class MainActivity extends Screen {
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         prefs = getSharedPreferences("prefs",MODE_PRIVATE);
-        try (BufferedReader in = new BufferedReader(new InputStreamReader(
-                getAssets().open("catalog.json"), StandardCharsets.UTF_8))) {
-            StringBuilder json = new StringBuilder();
-            for (String line; (line=in.readLine())!=null;) json.append(line);
-            JSONArray catalog = new JSONArray(json.toString());
-            for(int i=0;i<catalog.length();i++) apps.add(catalog.getJSONObject(i));
-        } catch (IOException | JSONException broken) {
-            throw new IllegalStateException("Catálogo integrado inválido",broken);
-        }
+        apps.addAll(Sync.catalog(this));
         if(state!=null){
             filter=state.getInt("filter");
             query=state.getString("query","");
@@ -50,7 +42,7 @@ public final class MainActivity extends Screen {
         } else {
             select(getIntent().getStringExtra("repo"));
             // Un aviso abre su ficha. La presentación espera a la siguiente apertura.
-            if(page==0 && !prefs.getBoolean("welcomed",false))page=8;
+            if(page==0 && !prefs.getBoolean("welcomed:2",false))page=8;
         }
         Sync.schedule(this);
         check(false);
@@ -109,7 +101,7 @@ public final class MainActivity extends Screen {
         step=next;
         if(step>=0 && step<Welcome.STEPS){ go(8); return; }
         step=0;
-        prefs.edit().putBoolean("welcomed",true).apply();
+        prefs.edit().putBoolean("welcomed:2",true).apply();
         go(0);
     }
     @Override public void onBackPressed(){
@@ -142,8 +134,25 @@ public final class MainActivity extends Screen {
         if(force)refreshPage();
         Sync.refresh(this,force,()->{
             syncing=false;
+            apps.clear();
+            apps.addAll(Sync.catalog(this));
             refreshPage();
         });
+    }
+
+    private ImageView icon(Item item,int size){
+        ImageView view=image(item.icon,size,0);
+        if(!item.app.has("icon")){
+            android.graphics.Bitmap own=android.graphics.BitmapFactory.decodeFile(Sync.icon(this,item.repo).getPath());
+            if(own!=null)view.setImageBitmap(own);
+        }
+        return view;
+    }
+
+    void alerts(boolean wanted){
+        prefs.edit().putBoolean("bell",wanted).putBoolean("asked",true).apply();
+        if(wanted)requestAlerts();
+        welcome(step+1);
     }
 
     void refreshPage(){
@@ -340,7 +349,7 @@ public final class MainActivity extends Screen {
             shown++;
             LinearLayout line=box(true);
             pad(line,0,12);
-            line.addView(image(item.icon,48,0));
+            line.addView(icon(item,48));
             LinearLayout words=box(false);
             pad(words,12,0);
             words.addView(text(item.name,16,ink,true));
@@ -371,7 +380,7 @@ public final class MainActivity extends Screen {
         LinearLayout header=box(false);
         header.setGravity(Gravity.CENTER);
         pad(header,0,10);
-        header.addView(image(item.icon,82,0));
+        header.addView(icon(item,82));
         header.addView(text(item.name,23,ink,true),-2,-2);
         header.addView(text("D4vRAM369 · "+(prefs.getBoolean("flask",false)?"Incluye beta":"Canal estable"),13,muted,false),-2,-2);
         if(!item.labels.isEmpty())header.addView(text(item.labels,13,lavender,true),-2,-2);
@@ -393,7 +402,7 @@ public final class MainActivity extends Screen {
         else paragraph(item.status());
         section("Seguimiento");
         LinearLayout follow=card();
-        toggle(follow,"notify:"+item.repo,R.drawable.ic_bell,"Avisar de nuevas versiones","",true);
+        toggle(follow,"notify:"+item.repo,R.drawable.ic_bell,"Avisar de novedades","",true);
         if(Publisher.enabled(this))
             entry(follow,R.drawable.ic_apps,"Etiquetas",item.labels.isEmpty()?"Las verán todos los usuarios":item.labels,()->editLabels(item));
         section("Historial de cambios"+(item.pending?" · desde "+item.local:""));
@@ -517,14 +526,14 @@ public final class MainActivity extends Screen {
     private void settings(){
         section("Actualizaciones");
         LinearLayout c=card();
-        int hours=prefs.getInt("interval",12);
+        int hours=prefs.getInt("interval",24);
         entry(c,R.drawable.ic_clock,"Comprobar cada",hours+" h",()->
             new AlertDialog.Builder(this).setTitle("Intervalo").setItems(new String[]{"6 h","12 h","24 h"},(d,i)->{
                 prefs.edit().putInt("interval",6<<i).apply();
                 Sync.schedule(this);
                 refreshPage();
             }).show());
-        toggle(c,"bell",R.drawable.ic_bell,"Notificaciones","Nuevas versiones en GitHub",true);
+        toggle(c,"bell",R.drawable.ic_bell,"Notificaciones","Apps, versiones y etiquetas nuevas",true);
         if(!getSystemService(android.app.NotificationManager.class).areNotificationsEnabled())
             entry(c,R.drawable.ic_open,"Permiso de notificaciones","Abrir ajustes de Android",()->
                 startActivity(new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)

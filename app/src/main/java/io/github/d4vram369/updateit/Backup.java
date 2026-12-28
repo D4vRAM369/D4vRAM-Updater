@@ -73,7 +73,7 @@ final class Backup {
         values.put("wifi", true);
         values.put("flask", false);
         values.put("light", false);
-        values.put("interval", 12);
+        values.put("interval", 24);
         values.put("method", "auto");
         for (JSONObject app : a.apps) values.put("notify:" + app.optString("repo"), true);
         return values;
@@ -133,7 +133,9 @@ final class Backup {
             json.beginObject();
             while (json.hasNext()) {
                 String key = json.nextName();
-                if (!fields.containsKey(key) || values.containsKey(key)) throw new IOException();
+                // Un móvil recién estrenado puede no conocer todavía una app descubierta después.
+                boolean follow = key.matches("notify:[a-zA-Z0-9._-]{1,100}");
+                if (!(fields.containsKey(key) || follow) || values.containsKey(key)) throw new IOException();
                 JsonToken type = json.peek();
                 if (key.equals(SCHEMA) && type == JsonToken.NUMBER && json.nextString().equals("1")) {
                     values.put(SCHEMA, 1);
@@ -145,7 +147,7 @@ final class Backup {
                     String method = json.nextString();
                     if (!method.matches("auto|native|files|system")) throw new IOException();
                     values.put(key, method);
-                } else if (fields.get(key) instanceof Boolean && type == JsonToken.BOOLEAN) {
+                } else if ((follow || fields.get(key) instanceof Boolean) && type == JsonToken.BOOLEAN) {
                     values.put(key, json.nextBoolean());
                 } else throw new IOException();
             }

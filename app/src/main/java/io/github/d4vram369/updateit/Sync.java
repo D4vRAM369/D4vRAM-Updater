@@ -43,7 +43,7 @@ public final class Sync {
     private static final String CHANNEL = "releases";
     private static final int JOB_ID = 369;
     private static final int PAGE_SIZE = 50;
-    private static final long FRESH_MS = TimeUnit.MINUTES.toMillis(30);
+    private static final long FRESH_MS = TimeUnit.HOURS.toMillis(5);
     static final ExecutorService WORKER = Executors.newSingleThreadExecutor();
 
     private Sync() {}
@@ -75,7 +75,7 @@ public final class Sync {
 
     static void storeLabels(Context c, JSONObject all) {
         SharedPreferences store = cache(c);
-        SharedPreferences.Editor edit = store.edit();
+        SharedPreferences.Editor edit = store.edit().putBoolean("labelsSeen", true);
         for (String key : store.getAll().keySet()) if (key.startsWith("labels:")) edit.remove(key);
         for (java.util.Iterator<String> repos = all.keys(); repos.hasNext(); ) {
             String repo = repos.next();
@@ -88,14 +88,107 @@ public final class Sync {
         edit.apply();
     }
 
+    /** Las apps integradas en el APK mandan. El catálogo público solo puede añadir otras. */
+    static List<JSONObject> catalog(Context c) {
+        List<JSONObject> apps = new ArrayList<>();
+        try (InputStream stream = c.getAssets().open("catalog.json")) {
+            add(apps, new JSONArray(read(stream, 128 * 1024)));
+        } catch (IOException | JSONException broken) {
+            throw new IllegalStateException("Catálogo integrado inválido", broken);
+        }
+        try {
+            add(apps, new JSONArray(cache(c).getString("catalog", "[]")));
+        } catch (JSONException unreadable) {
+            // Quedan las apps integradas.
+        }
+        return apps;
+    }
+
+    static void add(List<JSONObject> apps, JSONArray extra) {
+        Set<String> known = new HashSet<>();
+        for (JSONObject app : apps) {
+            known.add(app.optString("repo"));
+            known.add(app.optString("packageName"));
+        }
+        for (int i = 0; i < extra.length(); i++) {
+            JSONObject app = extra.optJSONObject(i);
+            if (app == null || !app.optString("repo").matches("[a-zA-Z0-9._-]{1,100}")
+                    || !app.optString("name").matches("[^\\p{Cntrl}]{1,60}")
+                    || !app.optString("packageName").matches("[a-zA-Z]\\w*(\\.[a-zA-Z]\\w*)+")
+                    || !app.optString("sha256").matches("[0-9A-Fa-f]{64}")
+                    || known.contains(app.optString("repo")) || known.contains(app.optString("packageName"))) continue;
+            known.add(app.optString("repo"));
+            known.add(app.optString("packageName"));
+            apps.add(app);
+        }
+    }
+
+    static java.io.File icon(Context c, String repo) {
+        return new java.io.File(c.getFilesDir(), "icon-" + repo);
+    }
+
+    private static void syncCatalog(Context c) {
+        String base = "https://raw.githubusercontent.com/" + Publisher.REPO + "/main/";
+        SharedPreferences store = cache(c);
+        boolean first = !store.contains("catalog");
+        int before = catalog(c).size();
+        HttpURLConnection conn = null;
+        try {
+            conn = connect(base + "catalog.json", null);
+            if (conn.getResponseCode() != 200) return;
+            // Lo ya guardado va primero: una firma conocida no se sustituye desde la red.
+            List<JSONObject> extra = new ArrayList<>();
+            add(extra, new JSONArray(store.getString("catalog", "[]")));
+            add(extra, new JSONArray(read(conn.getInputStream(), 256 * 1024)));
+            store.edit().putString("catalog", new JSONArray(extra).toString()).apply();
+        } catch (IOException | JSONException | RuntimeException failure) {
+            return;
+        } finally {
+            if (conn != null) conn.disconnect();
+        }
+        List<JSONObject> apps = catalog(c);
+        for (int i = before; i < apps.size() && !first; i++) {
+            String repo = apps.get(i).optString("repo");
+            if (follows(c, repo)) notice(c, repo, "app:" + repo, "App nueva · " + apps.get(i).optString("name"),
+                    "Ya puedes instalarla desde D4vRAM-Updater");
+        }
+        for (JSONObject app : apps) {
+            String repo = app.optString("repo");
+            if (app.has("icon") || icon(c, repo).exists()) continue;
+            HttpURLConnection image = null;
+            try {
+                image = connect(base + "icons/" + repo, null);
+                if (image.getResponseCode() != 200) continue;
+                byte[] data = bytes(image.getInputStream(), 1024 * 1024);
+                try (java.io.OutputStream out = new java.io.FileOutputStream(icon(c, repo))) { out.write(data); }
+            } catch (IOException offline) {
+                // Se muestra el icono general hasta la próxima comprobación.
+            } finally {
+                if (image != null) image.disconnect();
+            }
+        }
+    }
+
     // Un fallo aquí conserva las etiquetas anteriores y no impide comprobar versiones.
     private static void syncLabels(Context c) {
         HttpURLConnection conn = null;
         try {
             conn = Publisher.enabled(c) ? Publisher.labels(c)
                     : connect("https://raw.githubusercontent.com/" + Publisher.REPO + "/main/labels.json", null);
-            if (conn.getResponseCode() == 200)
-                storeLabels(c, new JSONObject(read(conn.getInputStream(), 64 * 1024)));
+            if (conn.getResponseCode() != 200) return;
+            JSONObject all = new JSONObject(read(conn.getInputStream(), 64 * 1024));
+            // La primera lectura solo llena la lista. Los avisos cuentan cambios posteriores.
+            boolean first = !cache(c).getBoolean("labelsSeen", false);
+            List<JSONObject> apps = catalog(c);
+            List<String> before = new ArrayList<>();
+            for (JSONObject app : apps) before.add(labels(c, app.optString("repo")));
+            storeLabels(c, all);
+            for (int i = 0; i < apps.size() && !first; i++) {
+                String repo = apps.get(i).optString("repo"), now = labels(c, repo);
+                if (!now.isEmpty() && !now.equals(before.get(i)) && follows(c, repo))
+                    notice(c, repo, "label:" + repo, apps.get(i).optString("name") + " · " + now,
+                            "D4vRAM ha cambiado su etiqueta");
+            }
         } catch (IOException | JSONException | java.security.GeneralSecurityException | RuntimeException failure) {
             // Se volverá a intentar en la siguiente comprobación.
         } finally {
@@ -127,8 +220,8 @@ public final class Sync {
     }
 
     public static void schedule(Context c) {
-        int hours = prefs(c).getInt("interval", 12);
-        long period = TimeUnit.HOURS.toMillis(hours == 6 || hours == 24 ? hours : 12);
+        int hours = prefs(c).getInt("interval", 24);
+        long period = TimeUnit.HOURS.toMillis(hours == 6 || hours == 12 ? hours : 24);
         JobScheduler scheduler = c.getSystemService(JobScheduler.class);
         JobInfo previous = scheduler.getPendingJob(JOB_ID);
         // Reprogramar en cada apertura desplazaría continuamente el plazo.
@@ -154,21 +247,17 @@ public final class Sync {
     private static void sync(Context c, boolean force) {
         SharedPreferences store = cache(c);
         long now = System.currentTimeMillis();
-        if (now < store.getLong("retry", 0)) return;
         long lastAttempt = store.getLong("attempt", 0);
-        long cooldown = lastAttempt > lastCheck(c) ? TimeUnit.MINUTES.toMillis(2) : FRESH_MS;
+        long cooldown = lastAttempt > lastCheck(c) ? TimeUnit.MINUTES.toMillis(30) : FRESH_MS;
         if (!force && now - lastAttempt < cooldown) return;
-        JSONArray apps;
-        try (InputStream stream = c.getAssets().open("catalog.json")) {
-            apps = new JSONArray(read(stream, 128 * 1024));
-        } catch (IOException | JSONException invalidCatalog) {
-            return;
-        }
+        // Estos archivos públicos no consumen el límite de consultas de GitHub.
+        syncCatalog(c);
         syncLabels(c);
+        if (now < store.getLong("retry", 0)) return;
+        List<JSONObject> apps = catalog(c);
         boolean complete = true;
-        for (int i = 0; i < apps.length(); i++) {
+        for (JSONObject app : apps) {
             if (Thread.currentThread().isInterrupted()) return;
-            JSONObject app = apps.optJSONObject(i);
             String repo = app.optString("repo");
             try {
                 JSONArray previous = cached(store, repo);
@@ -244,6 +333,10 @@ public final class Sync {
     }
 
     static String read(InputStream input, int limit) throws IOException {
+        return new String(bytes(input, limit), StandardCharsets.UTF_8);
+    }
+
+    private static byte[] bytes(InputStream input, int limit) throws IOException {
         try (InputStream stream = input; ByteArrayOutputStream out = new ByteArrayOutputStream()) {
             byte[] buffer = new byte[8192];
             int count;
@@ -251,7 +344,7 @@ public final class Sync {
                 if (out.size() + count > limit || Thread.currentThread().isInterrupted()) throw new IOException();
                 out.write(buffer, 0, count);
             }
-            return out.toString(StandardCharsets.UTF_8.name());
+            return out.toByteArray();
         }
     }
 
@@ -289,35 +382,42 @@ public final class Sync {
                 .put("size", apk == null ? 0 : apk.optLong("size"));
     }
 
+    private static boolean follows(Context c, String repo) {
+        SharedPreferences options = prefs(c);
+        return options.getBoolean("bell", true) && options.getBoolean("notify:" + repo, true)
+                && c.getSystemService(NotificationManager.class).areNotificationsEnabled();
+    }
+
     private static void notifyNew(Context c, JSONObject app, JSONArray previous, List<JSONObject> current) {
         String repo = app.optString("repo");
-        SharedPreferences options = prefs(c);
-        if (!options.getBoolean("bell", true) || !options.getBoolean("notify:" + repo, true)) return;
-        if (Build.VERSION.SDK_INT >= 33 && c.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
-                != PackageManager.PERMISSION_GRANTED) return;
+        if (!follows(c, repo)) return;
         Set<Long> known = new HashSet<>();
         for (int i = 0; i < previous.length(); i++) known.add(previous.optJSONObject(i).optLong("id"));
-        NotificationManager manager = c.getSystemService(NotificationManager.class);
-        if (!manager.areNotificationsEnabled()) return;
         for (JSONObject item : current) {
             if (!known.add(item.optLong("id"))) continue;
-            if (item.optBoolean("beta") && !options.getBoolean("flask", false)) continue;
-            manager.createNotificationChannel(new NotificationChannel(CHANNEL,
-                    "Nuevas versiones", NotificationManager.IMPORTANCE_DEFAULT));
-            Intent intent = new Intent(c, MainActivity.class).putExtra("repo", repo)
-                    .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-            PendingIntent detail = PendingIntent.getActivity(c, repo.hashCode(), intent,
-                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-            String title = app.optString("name") + " · " + item.optString("tag");
-            Notification.Builder builder = new Notification.Builder(c, CHANNEL)
-                    .setSmallIcon(R.drawable.ic_bell)
-                    .setContentIntent(detail)
-                    .setAutoCancel(true)
-                    .setGroup(CHANNEL);
-            manager.notify(repo + ":" + item.optLong("id"), 1, builder.setContentTitle(title)
-                    .setContentText("Ver cambios en GitHub Releases").build());
-            manager.notify(2, builder.setGroupSummary(true).setOnlyAlertOnce(true)
-                    .setContentTitle("Nuevas versiones disponibles").setContentText(title).build());
+            if (item.optBoolean("beta") && !prefs(c).getBoolean("flask", false)) continue;
+            notice(c, repo, repo + ":" + item.optLong("id"), app.optString("name") + " · " + item.optString("tag"),
+                    "Versión nueva. Toca para ver los cambios");
         }
+    }
+
+    private static void notice(Context c, String repo, String id, String title, String text) {
+        if (Build.VERSION.SDK_INT >= 33 && c.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED) return;
+        NotificationManager manager = c.getSystemService(NotificationManager.class);
+        manager.createNotificationChannel(new NotificationChannel(CHANNEL,
+                "Novedades", NotificationManager.IMPORTANCE_DEFAULT));
+        Intent intent = new Intent(c, MainActivity.class).putExtra("repo", repo)
+                .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        PendingIntent detail = PendingIntent.getActivity(c, repo.hashCode(), intent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        Notification.Builder builder = new Notification.Builder(c, CHANNEL)
+                .setSmallIcon(R.drawable.ic_bell)
+                .setContentIntent(detail)
+                .setAutoCancel(true)
+                .setGroup(CHANNEL);
+        manager.notify(id, 1, builder.setContentTitle(title).setContentText(text).build());
+        manager.notify(2, builder.setGroupSummary(true).setOnlyAlertOnce(true)
+                .setContentTitle("Novedades en las apps de D4vRAM").setContentText(title).build());
     }
 }

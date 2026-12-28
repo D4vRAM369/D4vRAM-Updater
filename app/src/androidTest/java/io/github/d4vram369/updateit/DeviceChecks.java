@@ -40,7 +40,7 @@ public final class DeviceChecks extends Instrumentation {
     private void views(MainActivity a) {
         expect(a.apps.size()>=12,"catalog");
         String[] pages={"Todas","Copia de seguridad","Método de instalación","Ko-fi",
-                "Historial de cambios","Automático","Phantom","Cola","1 de 4"};
+                "Historial de cambios","Automático","Phantom","Cola","1 de 5"};
         for (int i=0;i<pages.length;i++) {
             a.go(i);
             expect(contains(a.body,pages[i]),pages[i]);
@@ -58,7 +58,9 @@ public final class DeviceChecks extends Instrumentation {
         expect(fields.equals(Backup.read(bytes(valid),fields)),"backup round trip");
         String legacy=new JSONObject(fields).put("method",(Object)null).toString();
         expect(fields.equals(Backup.read(bytes(legacy),fields)),"missing method");
-        String[] bad={valid.replace("auto","other"),valid.replace("true","1"),
+        expect(Boolean.FALSE.equals(Backup.read(bytes(new JSONObject(fields).put("notify:Nueva",false).toString()),fields)
+                .get("notify:Nueva")),"unknown app in backup");
+        String[] bad={new JSONObject(fields).put("notify:Nueva","x").toString(),valid.replace("auto","other"),valid.replace("true","1"),
             new JSONObject(fields).put("schemaVersion",2).toString(),
             new JSONObject(fields).put("interval",7).toString(),
             new JSONObject(fields).put("extra","value").toString(),
@@ -90,11 +92,25 @@ public final class DeviceChecks extends Instrumentation {
         expect(Sync.normalize("PillMate",data).getString("url").isEmpty(),"wrong repository");
     }
 
+    private void catalog() throws Exception {
+        String sha=new String(new char[64]).replace('\0','A');
+        java.util.List<JSONObject> apps=new java.util.ArrayList<>();
+        Sync.add(apps,new JSONArray("[{'repo':'Uno','name':'Uno','packageName':'a.uno','sha256':'"+sha+"'}]"));
+        Sync.add(apps,new JSONArray("[{'repo':'Uno','name':'Falsa','packageName':'a.otra','sha256':'"+sha+"'},"
+            +"{'repo':'Otro','name':'Falsa','packageName':'a.uno','sha256':'"+sha+"'},"
+            +"{'repo':'../x','name':'Mala','packageName':'a.mala','sha256':'"+sha+"'},"
+            +"{'repo':'Corta','name':'Corta','packageName':'a.corta','sha256':'AA'},"
+            +"{'repo':'Dos','name':'Dos','packageName':'a.dos','sha256':'"+sha+"'}]"));
+        expect(apps.size()==2&&"Uno".equals(apps.get(0).optString("name"))
+            &&"Dos".equals(apps.get(1).optString("name")),"catalog merge");
+    }
+
     @Override public void onStart() {
         Bundle result=new Bundle();
         try {
             backups();
             releases();
+            catalog();
             String secret=Publisher.encrypt("prueba");
             expect(!secret.contains("prueba")&&"prueba".equals(Publisher.decrypt(secret)),"key round trip");
             Intent open=new Intent(getTargetContext(),MainActivity.class)
