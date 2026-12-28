@@ -42,7 +42,7 @@ En Windows usa `gradlew.bat` para Gradle. El APK de pruebas se genera en `app/bu
 
 ## Datos y mantenimiento
 
-La aplicación consulta en GitHub los repositorios del catálogo y sus [etiquetas públicas](labels.json). La comparación con los paquetes instalados se hace en el dispositivo. El backup excluye credenciales, APK y datos de otras apps. Los permisos de escritura del repositorio controlan la edición de etiquetas.
+La aplicación consulta en GitHub los repositorios del catálogo. Puedes poner etiquetas a cada app desde su ficha. Se guardan solo en tu dispositivo y se incluyen en el backup. La comparación con los paquetes instalados se hace en el dispositivo. El backup excluye credenciales, APK y datos de otras apps.
 
 [Documentación PBL](docs/README.md) · [Especificación](SPEC.md) · [Hoja de ruta](ROADMAP.md) · [Continuidad](HANDOFF.md) · [Fuentes públicas](mockups/SOURCES.md)
 

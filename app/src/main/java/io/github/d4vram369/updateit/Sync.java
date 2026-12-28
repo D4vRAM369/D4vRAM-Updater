@@ -28,7 +28,6 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -68,10 +67,6 @@ public final class Sync {
             return "Límite de GitHub · reintentar a las " + DateFormat.format("HH:mm", retry);
         }
         return store.getString("error:" + repo, "");
-    }
-
-    public static String labels(Context c, String repo) {
-        return cache(c).getString("labels:" + repo, "");
     }
 
     private static JSONArray cached(SharedPreferences store, String repo) {
@@ -193,7 +188,6 @@ public final class Sync {
             }
         }
         if (Thread.currentThread().isInterrupted()) return;
-        syncLabels(store, apps);
         SharedPreferences.Editor edit = store.edit().putLong("attempt", System.currentTimeMillis());
         if (complete) edit.putLong("last", System.currentTimeMillis());
         edit.apply();
@@ -253,36 +247,6 @@ public final class Sync {
                 .put("page", page.startsWith(base) ? page : base)
                 .put("url", apk == null ? "" : apk.getString("browser_download_url"))
                 .put("size", apk == null ? 0 : apk.optLong("size"));
-    }
-
-    private static void syncLabels(SharedPreferences store, JSONArray apps) {
-        try {
-            HttpURLConnection conn = connect("https://raw.githubusercontent.com/" + OWNER
-                    + "/D4vRAM-UpdateIt/main/labels.json", store.getString("labelsEtag", null));
-            try {
-                if (conn.getResponseCode() != 200) return;
-                JSONObject all = new JSONObject(read(conn.getInputStream(), 64 * 1024));
-                SharedPreferences.Editor edit = store.edit();
-                List<String> allowed = Arrays.asList("Activa", "Vieja", "Mantenimiento inactivo",
-                        "En pausa", "Experimental", "Solo correcciones", "Reemplazada", "Archivada");
-                for (int i = 0; i < apps.length(); i++) {
-                    String repo = apps.getJSONObject(i).getString("repo");
-                    JSONArray values = all.has(repo) ? all.getJSONArray(repo) : new JSONArray();
-                    List<String> labels = new ArrayList<>();
-                    for (int j = 0; j < values.length(); j++) {
-                        String value = values.getString(j);
-                        if (!allowed.contains(value)) return;
-                        if (!labels.contains(value)) labels.add(value);
-                    }
-                    edit.putString("labels:" + repo, String.join(" · ", labels));
-                }
-                edit.putString("labelsEtag", conn.getHeaderField("ETag")).apply();
-            } finally {
-                conn.disconnect();
-            }
-        } catch (IOException | JSONException ignored) {
-            // Un error editorial no invalida las versiones ni las etiquetas previas.
-        }
     }
 
     private static void notifyNew(Context c, JSONObject app, JSONArray previous, List<JSONObject> current) {

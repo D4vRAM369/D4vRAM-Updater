@@ -42,7 +42,7 @@ On Windows use `gradlew.bat` for Gradle. Find the test APK at `app/build/outputs
 
 ## Data and maintenance
 
-The app queries the catalog repositories and [public labels](labels.json) on GitHub. Installed packages are compared locally. Backups exclude credentials, APKs and other apps’ data. Publishing label changes requires repository write access.
+The app queries the catalog repositories on GitHub. You can label each app from its detail page. Labels stay on your device and are included in backups. Installed packages are compared locally. Backups exclude credentials, APKs and other apps’ data.
 
 [Learning guide](docs/README.md) · [Specification](SPEC.md) · [Roadmap](ROADMAP.md) · [Handoff](HANDOFF.md) · [Public sources](mockups/SOURCES.md)
 

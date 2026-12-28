@@ -54,11 +54,17 @@ public final class DeviceChecks extends Instrumentation {
         fields.put("interval",12);
         fields.put("method","auto");
         fields.put("wifi",true);
+        fields.put("labels:FeedVault","");
         String valid=new JSONObject(fields).toString();
         expect(fields.equals(Backup.read(bytes(valid),fields)),"backup round trip");
         String legacy=new JSONObject(fields).put("method",(Object)null).toString();
         expect(fields.equals(Backup.read(bytes(legacy),fields)),"missing method");
-        String[] bad={valid.replace("auto","other"),valid.replace("true","1"),
+        String labelled=new JSONObject(fields).put("labels:FeedVault","Activa · En pausa").toString();
+        expect("Activa · En pausa".equals(Backup.read(bytes(labelled),fields).get("labels:FeedVault")),"labels round trip");
+        JSONObject older=new JSONObject(fields);
+        older.remove("labels:FeedVault");
+        expect(fields.equals(Backup.read(bytes(older.toString()),fields)),"backup without labels");
+        String[] bad={labelled.replace("En pausa","Inventada"),valid.replace("auto","other"),valid.replace("true","1"),
             new JSONObject(fields).put("schemaVersion",2).toString(),
             new JSONObject(fields).put("interval",7).toString(),
             new JSONObject(fields).put("extra","value").toString(),

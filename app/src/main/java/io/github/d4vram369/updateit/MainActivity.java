@@ -229,7 +229,7 @@ public final class MainActivity extends Screen {
             latest=history.optJSONObject(0);
             tag=latest==null?"":latest.optString("tag");
             error=Sync.status(MainActivity.this,repo);
-            labels=Sync.labels(MainActivity.this,repo);
+            labels=prefs.getString("labels:"+repo,"");
             String version=null;
             try {
                 PackageInfo installed=getPackageManager().getPackageInfo(app.optString("packageName"),0);
@@ -365,7 +365,9 @@ public final class MainActivity extends Screen {
         }else if(item.latest!=null && item.latest.optString("url").isEmpty())paragraph("Sin APK único compatible");
         else paragraph(item.status());
         section("Seguimiento");
-        toggle(card(),"notify:"+item.repo,R.drawable.ic_bell,"Avisar de nuevas versiones","",true);
+        LinearLayout follow=card();
+        toggle(follow,"notify:"+item.repo,R.drawable.ic_bell,"Avisar de nuevas versiones","",true);
+        entry(follow,R.drawable.ic_apps,"Etiquetas",item.labels.isEmpty()?"Solo en este dispositivo":item.labels,()->editLabels(item));
         section("Historial de cambios"+(item.pending?" · desde "+item.local:""));
         if(item.latest==null)paragraph("Sin notas disponibles en este canal.");
         for(int i=0;i<item.history.length();i++){
@@ -386,8 +388,17 @@ public final class MainActivity extends Screen {
             body.addView(new View(this),-1,dp(8));
         }
         entry(body,R.drawable.ic_git,"Repositorio",item.repo,()->open("https://github.com/D4vRAM369/"+item.repo));
-        entry(body,R.drawable.ic_dev,"Gestionar etiquetas","Edición en GitHub con permisos del proyecto",
-            ()->open("https://github.com/D4vRAM369/D4vRAM-UpdateIt/edit/main/labels.json"));
+    }
+
+    private void editLabels(Item item){
+        boolean[] chosen=Labels.chosen(item.labels);
+        new AlertDialog.Builder(this).setTitle("Etiquetas de "+item.name)
+            .setMultiChoiceItems(Labels.ALL,chosen,(d,index,on)->chosen[index]=on)
+            .setPositiveButton("Guardar",(d,w)->{
+                prefs.edit().putString("labels:"+item.repo,Labels.join(chosen)).apply();
+                refreshPage();
+            })
+            .setNegativeButton("Cancelar",null).show();
     }
 
     private boolean notificationsMissing(){
