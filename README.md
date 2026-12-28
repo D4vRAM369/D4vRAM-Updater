@@ -43,22 +43,28 @@ f55b2d0f229fd92ebf7aa88f09781a4c1354a86ba58721f29119e30f9ca66945
 
 ## Etiquetas de estado
 
-Cada app puede llevar una o varias etiquetas que indican en qué punto está el proyecto. **Las pongo yo, como autor**, para que sepas qué esperar antes de instalarla.
+Debajo del nombre de cada app verás una o varias etiquetas. Te dicen en qué punto está el proyecto, para que sepas qué esperar antes de instalarla o de seguir usándola.
 
-| Etiqueta | Qué significa |
-| --- | --- |
-| Activa | Sigo trabajando en ella |
-| Experimental | Está en pruebas y puede cambiar o fallar |
-| Solo correcciones | Arreglo errores, sin funciones nuevas |
-| En pausa | El desarrollo está parado por ahora |
-| Mantenimiento inactivo | No la estoy manteniendo |
-| Vieja | Es un proyecto antiguo |
-| Reemplazada | Hay otra app que ocupa su lugar |
-| Archivada | El proyecto está cerrado |
+| Etiqueta | Qué significa | Qué supone para ti |
+| --- | --- | --- |
+| Activa | Sigo trabajando en ella | Puedes esperar mejoras y correcciones |
+| Experimental | Está en pruebas | Puede fallar o cambiar bastante entre versiones |
+| Solo correcciones | Arreglo errores, sin añadir funciones | Lo que ves es lo que seguirá habiendo |
+| En pausa | El desarrollo está parado por ahora | Puedes usarla, pero las novedades tardarán |
+| Mantenimiento inactivo | No la estoy manteniendo | Si algo falla, puede que no se arregle |
+| Vieja | Es un proyecto antiguo | Puede ir peor en versiones recientes de Android |
+| Reemplazada | Otra app ocupa su lugar | Te conviene pasar a la nueva |
+| Archivada | El proyecto está cerrado | No habrá más versiones |
 
-Cuando cambio una etiqueta, todas las instalaciones reciben el cambio en su siguiente comprobación: una vez al día o al pulsar «Comprobar». Si tienes los avisos activados, también te llega una notificación.
+Pueden combinarse. Por ejemplo, «Vieja · Experimental» es un proyecto antiguo que se quedó en pruebas.
 
-Las etiquetas son informativas: no bloquean instalaciones ni actualizaciones. Solo yo puedo cambiarlas, y cualquiera puede consultarlas en su [repositorio público](https://github.com/D4vRAM369/D4vRAM-Updater-labels).
+### Quién las pone y por qué cambian
+
+Las pongo yo, como autor de las apps. Un proyecto cambia con el tiempo: una app en pausa puede volver a estar activa, una experimental puede madurar y otra puede quedar sustituida. Cuando eso ocurre, cambio su etiqueta.
+
+**El cambio les llega a todas las personas que tienen D4vRAM-Updater**, sin instalar nada. Lo verás en la siguiente comprobación, que se hace una vez al día o al pulsar «Comprobar». Si tienes los avisos activados, también recibirás una notificación.
+
+Las etiquetas solo informan: no borran, bloquean ni actualizan ninguna app. Tú decides qué instalar y qué conservar.
 
 ## Compilar y probar
 
