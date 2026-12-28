@@ -9,6 +9,7 @@ local.properties
 *.jks
 *.keystore
 *.pem
+keystore.properties
 .env*
 *.log
 *.backup.json

@@ -2,6 +2,11 @@ plugins {
     id 'com.android.application' version '8.3.1'
 }
 
+// La clave y su contraseña viven fuera de Git. Sin ellas, la versión de lanzamiento queda sin firmar.
+def signing = new Properties()
+def signingFile = rootProject.file('keystore.properties')
+if (signingFile.exists()) signingFile.withInputStream { signing.load(it) }
+
 android {
     namespace 'io.github.d4vram369.updateit'
     compileSdk 34
@@ -11,8 +16,19 @@ android {
         minSdk 29
         targetSdk 34
         versionCode 1
-        versionName '0.1.0-dev'
+        versionName '0.1.0'
         testInstrumentationRunner 'io.github.d4vram369.updateit.DeviceChecks'
+    }
+    if (signingFile.exists()) {
+        signingConfigs {
+            release {
+                storeFile file(signing.storeFile)
+                storePassword signing.storePassword
+                keyAlias signing.keyAlias
+                keyPassword signing.storePassword
+            }
+        }
+        buildTypes.release.signingConfig signingConfigs.release
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
