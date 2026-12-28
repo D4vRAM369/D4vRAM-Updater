@@ -12,6 +12,7 @@ android {
         targetSdk 34
         versionCode 1
         versionName '0.1.0-dev'
+        testInstrumentationRunner 'io.github.d4vram369.updateit.DeviceChecks'
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
