@@ -376,20 +376,57 @@ public final class MainActivity extends Screen {
             String tag=release.optString("tag");
             LinearLayout c=card();
             LinearLayout notes=box(false);
-            String raw=release.optString("body").trim();
-            TextView content=text(raw.isEmpty()?"Sin notas de versión.":Notes.plain(raw),14,ink,false);
-            content.setTextIsSelectable(true);
-            notes.addView(content);
+            // Cada nota se dibuja al abrirla: algunas apps tienen decenas de versiones.
+            Runnable fill=()->{ if(notes.getChildCount()==1)notes.addView(notes(release),0); };
             entry(notes,R.drawable.ic_git,"Ver publicación","",()->open(release.optString("page")));
             notes.setVisibility(i==0?View.VISIBLE:View.GONE);
+            if(i==0)fill.run();
             boolean installed=!item.missing&&Integer.valueOf(0).equals(Versions.compare(tag,item.local));
             entry(c,R.drawable.ic_clock,tag+(installed?" · Instalada":""),release.optString("date"),
-                ()->notes.setVisibility(notes.getVisibility()==View.GONE?View.VISIBLE:View.GONE));
+                ()->{ fill.run(); notes.setVisibility(notes.getVisibility()==View.GONE?View.VISIBLE:View.GONE); });
             c.addView(notes);
             body.addView(new View(this),-1,dp(8));
         }
         entry(body,R.drawable.ic_git,"Repositorio",item.repo,()->open("https://github.com/D4vRAM369/"+item.repo));
     }
+
+    private View notes(JSONObject release){
+        String html=release.optString("html").trim();
+        if(html.isEmpty()){
+            // Datos guardados por una versión anterior de la app.
+            String plain=Notes.plain(release.optString("body"));
+            TextView content=text(plain.isEmpty()?"Sin notas de versión.":plain,14,ink,false);
+            content.setTextIsSelectable(true);
+            return content;
+        }
+        android.webkit.WebView web=new android.webkit.WebView(this);
+        web.getSettings().setAllowFileAccess(false);
+        web.getSettings().setAllowContentAccess(false);
+        web.setBackgroundColor(Color.TRANSPARENT);
+        web.setWebViewClient(new android.webkit.WebViewClient(){
+            @Override public boolean shouldOverrideUrlLoading(android.webkit.WebView view,android.webkit.WebResourceRequest request){
+                if("https".equals(request.getUrl().getScheme()))open(request.getUrl().toString());
+                return true;
+            }
+        });
+        web.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener(){
+            public void onViewAttachedToWindow(View view){}
+            public void onViewDetachedFromWindow(View view){ web.post(web::destroy); }
+        });
+        // Sin JavaScript y con una política que solo admite imágenes seguras y este estilo.
+        String page="<!doctype html><meta name='viewport' content='width=device-width'>"
+            +"<meta http-equiv='Content-Security-Policy' content=\"default-src 'none';img-src https:;style-src 'unsafe-inline'\">"
+            +"<style>body{margin:0;font:15px/1.5 sans-serif;overflow-wrap:anywhere;color:"+css(ink)+"}a{color:"+css(lavender)+"}"
+            +"h1{font-size:21px}h2{font-size:19px}h3,h4,h5,h6{font-size:16px}h1,h2,h3,h4{line-height:1.3;margin:18px 0 8px}"
+            +"img{max-width:100%;height:auto;border-radius:8px}ul,ol{padding-left:22px}li{margin:4px 0}"
+            +"code,pre{background:"+css(soft)+";border-radius:5px;font-size:13px}code{padding:1px 4px}pre{padding:10px;overflow-x:auto}pre code{padding:0}"
+            +"blockquote{margin:10px 0;padding-left:12px;border-left:3px solid "+css(lavender)+";color:"+css(muted)+"}"
+            +"table{display:block;overflow-x:auto;border-collapse:collapse;overflow-wrap:normal}th,td{border:1px solid "+css(soft)+";padding:6px 9px;text-align:left}"
+            +"hr{border:0;border-top:1px solid "+css(soft)+";margin:16px 0}</style>";
+        web.loadDataWithBaseURL("https://github.com/",page+Notes.html(html),"text/html","utf-8",null);
+        return web;
+    }
+    private static String css(int color){ return String.format(Locale.ROOT,"#%06x",color&0xffffff); }
 
     private void editLabels(Item item){
         boolean[] chosen=Labels.chosen(item.labels);

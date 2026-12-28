@@ -168,7 +168,7 @@ public final class Sync {
             String repo = app.optString("repo");
             try {
                 JSONArray previous = cached(store, repo);
-                String etag = previous.length() > 0 ? store.getString("etag:" + repo, null) : null;
+                String etag = previous.length() > 0 ? store.getString("etagHtml:" + repo, null) : null;
                 List<JSONObject> history = new ArrayList<>();
                 String firstTag = null;
                 boolean changed = true;
@@ -177,6 +177,7 @@ public final class Sync {
                     String address = "https://api.github.com/repos/" + OWNER + "/" + repo
                             + "/releases?per_page=" + PAGE_SIZE + "&page=" + page;
                     HttpURLConnection connection = connect(address, page == 1 ? etag : null);
+                    connection.setRequestProperty("Accept", "application/vnd.github.full+json");
                     try {
                         int code = connection.getResponseCode();
                         if (code == 304 && etag != null) {
@@ -213,7 +214,7 @@ public final class Sync {
                     history.sort((a, b) -> b.optString("published").compareTo(a.optString("published")));
                     if (store.contains("data:" + repo)) notifyNew(c, app, previous, history);
                     edit.putString("data:" + repo, new JSONArray(history).toString())
-                            .putString("etag:" + repo, firstTag);
+                            .putString("etagHtml:" + repo, firstTag);
                 }
                 edit.putLong("success:" + repo, System.currentTimeMillis()).apply();
             } catch (IOException | JSONException failure) {
@@ -278,7 +279,7 @@ public final class Sync {
                 .put("published", published)
                 .put("date", published.substring(0, Math.min(10, published.length())))
                 .put("beta", beta)
-                .put("body", raw.isNull("body") ? "" : raw.optString("body"))
+                .put("html", raw.isNull("body_html") ? "" : raw.optString("body_html"))
                 .put("page", page.startsWith(base) ? page : base)
                 .put("url", apk == null ? "" : apk.getString("browser_download_url"))
                 .put("size", apk == null ? 0 : apk.optLong("size"));
