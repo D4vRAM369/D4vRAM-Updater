@@ -40,7 +40,7 @@ public final class DeviceChecks extends Instrumentation {
     private void views(MainActivity a) {
         expect(a.apps.size()>=12,"catalog");
         String[] pages={"Todas","Copia de seguridad","Método de instalación","Ko-fi",
-                "Historial de cambios","Automático","Phantom","Cola"};
+                "Historial de cambios","Automático","Phantom","Cola","1 de 4"};
         for (int i=0;i<pages.length;i++) {
             a.go(i);
             expect(contains(a.body,pages[i]),pages[i]);
@@ -107,7 +107,7 @@ public final class DeviceChecks extends Instrumentation {
                 try { views(a); } catch(Throwable failure){ problem[0]=failure; }
             });
             if(problem[0]!=null)throw problem[0];
-            result.putString("stream","OK: backup, releases and eight pages");
+            result.putString("stream","OK: backup, releases and nine pages");
             finish(Activity.RESULT_OK,result);
         } catch(Throwable failure){
             result.putString("stream","FAILED: "+failure);

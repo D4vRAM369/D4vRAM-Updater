@@ -23,7 +23,7 @@ public final class MainActivity extends Screen {
     private final int[] icons = {R.drawable.ic_apps,R.drawable.ic_backup,R.drawable.ic_gear,R.drawable.ic_dev};
     private final String[] methods = {"auto","native","files","system"};
     private final String[] names = {"Automático","Instalador nativo","Files de Google","Gestor de archivos del sistema"};
-    private int page, filter;
+    private int page, filter, step;
     private JSONObject selected;
     private String query = "";
     private ScrollView scroll;
@@ -46,7 +46,12 @@ public final class MainActivity extends Screen {
             query=state.getString("query","");
             select(state.getString("repo"));
             page=state.getInt("page");
-        } else select(getIntent().getStringExtra("repo"));
+            step=state.getInt("step");
+        } else {
+            select(getIntent().getStringExtra("repo"));
+            // Un aviso abre su ficha. La presentación espera a la siguiente apertura.
+            if(page==0 && !prefs.getBoolean("welcomed",false))page=8;
+        }
         Sync.schedule(this);
         check(false);
     }
@@ -67,6 +72,7 @@ public final class MainActivity extends Screen {
     @Override protected void onSaveInstanceState(Bundle state){
         super.onSaveInstanceState(state);
         state.putInt("page",page);
+        state.putInt("step",step);
         state.putInt("filter",filter);
         state.putString("query",query);
         if(selected!=null) state.putString("repo",selected.optString("repo"));
@@ -99,7 +105,15 @@ public final class MainActivity extends Screen {
         super.onActivityResult(request,result,data);
         Backup.result(this,request,result,data);
     }
+    void welcome(int next){
+        step=next;
+        if(step>=0 && step<Welcome.STEPS){ go(8); return; }
+        step=0;
+        prefs.edit().putBoolean("welcomed",true).apply();
+        go(0);
+    }
     @Override public void onBackPressed(){
+        if(page==8){ welcome(step-1); return; }
         if(page==0){
             if(!query.isEmpty() || filter!=0){ query="";filter=0;go(0); }
             else super.onBackPressed();
@@ -134,7 +148,7 @@ public final class MainActivity extends Screen {
             click(avatar,()->go(3));
             bar.addView(avatar);
         } else bar.addView(tool(R.drawable.ic_back,"Volver",this::onBackPressed));
-        String[] titles={"Mis apps","Backup","Ajustes","About Dev","Detalle","Instalación","Guía de donación","Actualizaciones"};
+        String[] titles={"Mis apps","Backup","Ajustes","About Dev","Detalle","Instalación","Guía de donación","Actualizaciones","Cómo funciona"};
         TextView title=text(titles[page],21,ink,true);
         title.setAccessibilityHeading(true);
         pad(title,10,4);
@@ -164,6 +178,7 @@ public final class MainActivity extends Screen {
             case 5 -> methodPicker();
             case 6 -> About.guide(this);
             case 7 -> home(true);
+            case 8 -> Welcome.show(this,step);
         }
         LinearLayout nav=box(true);
         pad(nav,0,9);
@@ -514,7 +529,9 @@ public final class MainActivity extends Screen {
         entry(card(),R.drawable.ic_apps,"Publicar etiquetas",
             Publisher.enabled(this)?"Activado en este móvil":"Solo para el autor del catálogo",this::labelsKey);
         section("Acerca de");
-        entry(card(),R.drawable.ic_dev,"About Dev","D4vRAM · Contacto y apoyo",()->go(3));
+        c=card();
+        entry(c,R.drawable.ic_heart,"Cómo funciona","Instalación, etiquetas y catálogo",()->welcome(0));
+        entry(c,R.drawable.ic_dev,"About Dev","D4vRAM · Contacto y apoyo",()->go(3));
     }
 
     private void methodPicker(){
