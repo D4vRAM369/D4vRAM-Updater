@@ -41,6 +41,25 @@ SHA-256 fingerprint of the signing certificate:
 f55b2d0f229fd92ebf7aa88f09781a4c1354a86ba58721f29119e30f9ca66945
 ```
 
+## Status labels
+
+Each app can carry one or more labels showing where the project stands. **I set them myself, as the author**, so you know what to expect before installing. The app shows them in Spanish.
+
+| Label | Meaning |
+| --- | --- |
+| Activa (active) | I am still working on it |
+| Experimental | It is being tested and may change or fail |
+| Solo correcciones (fixes only) | I fix bugs but add no new features |
+| En pausa (paused) | Development is on hold for now |
+| Mantenimiento inactivo (unmaintained) | I am not maintaining it |
+| Vieja (old) | It is an older project |
+| Reemplazada (replaced) | Another app takes its place |
+| Archivada (archived) | The project is closed |
+
+When I change a label, every installation picks it up at its next check: once a day, or when you tap “Comprobar”. If you have alerts turned on, you also get a notification.
+
+Labels are informative: they never block installs or updates. Only I can change them, and anyone can read them in their [public repository](https://github.com/D4vRAM369/D4vRAM-Updater-labels).
+
 ## Build and test
 
 Use JDK 17, Android SDK Platform 34 and Build Tools 36.0.0. Set ANDROID_HOME to your SDK directory.
@@ -54,7 +73,7 @@ On Windows use `gradlew.bat` for Gradle. Find the test APK at `app/build/outputs
 
 ## Data and maintenance
 
-The app queries the catalog repositories on GitHub. Apps can carry status labels, such as “Activa” or “En pausa”. The author publishes them from the app to a [public file](https://github.com/D4vRAM369/D4vRAM-Updater-labels), and they refresh with every check. New apps are discovered daily from public repositories that publish an APK. The app checks for news once a day and allows four manual checks every 24 hours. Installed packages are compared locally. Backups exclude credentials, APKs and other apps’ data.
+The app queries the catalog repositories on GitHub. New apps are discovered daily from public repositories that publish an APK. The app checks for news once a day and allows four manual checks every 24 hours. Installed packages are compared locally. Backups exclude credentials, APKs and other apps’ data.
 
 The [HTML prototype](mockups/index.html) is available for design comparisons. Open it locally with its assets. It uses simulated data.
 

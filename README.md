@@ -41,6 +41,25 @@ Huella SHA-256 del certificado de firma:
 f55b2d0f229fd92ebf7aa88f09781a4c1354a86ba58721f29119e30f9ca66945
 ```
 
+## Etiquetas de estado
+
+Cada app puede llevar una o varias etiquetas que indican en qué punto está el proyecto. **Las pongo yo, como autor**, para que sepas qué esperar antes de instalarla.
+
+| Etiqueta | Qué significa |
+| --- | --- |
+| Activa | Sigo trabajando en ella |
+| Experimental | Está en pruebas y puede cambiar o fallar |
+| Solo correcciones | Arreglo errores, sin funciones nuevas |
+| En pausa | El desarrollo está parado por ahora |
+| Mantenimiento inactivo | No la estoy manteniendo |
+| Vieja | Es un proyecto antiguo |
+| Reemplazada | Hay otra app que ocupa su lugar |
+| Archivada | El proyecto está cerrado |
+
+Cuando cambio una etiqueta, todas las instalaciones reciben el cambio en su siguiente comprobación: una vez al día o al pulsar «Comprobar». Si tienes los avisos activados, también te llega una notificación.
+
+Las etiquetas son informativas: no bloquean instalaciones ni actualizaciones. Solo yo puedo cambiarlas, y cualquiera puede consultarlas en su [repositorio público](https://github.com/D4vRAM369/D4vRAM-Updater-labels).
+
 ## Compilar y probar
 
 Usa JDK 17, Android SDK Platform 34 y Build Tools 36.0.0. Configura ANDROID_HOME para que apunte al SDK.
@@ -54,7 +73,7 @@ En Windows usa `gradlew.bat` para Gradle. El APK de pruebas se genera en `app/bu
 
 ## Datos y mantenimiento
 
-La aplicación consulta en GitHub los repositorios del catálogo. Cada app puede llevar etiquetas de estado, como «Activa» o «En pausa». Las publica el autor desde la propia app en un [archivo público](https://github.com/D4vRAM369/D4vRAM-Updater-labels) y se actualizan en cada comprobación. Las apps nuevas se descubren cada día a partir de los repositorios públicos que publican un APK. La app comprueba novedades una vez al día y permite cuatro comprobaciones manuales cada 24 horas. La comparación con los paquetes instalados se hace en el dispositivo. El backup excluye credenciales, APK y datos de otras apps.
+La aplicación consulta en GitHub los repositorios del catálogo. Las apps nuevas se descubren cada día a partir de los repositorios públicos que publican un APK. La app comprueba novedades una vez al día y permite cuatro comprobaciones manuales cada 24 horas. La comparación con los paquetes instalados se hace en el dispositivo. El backup excluye credenciales, APK y datos de otras apps.
 
 La [maqueta HTML](mockups/index.html) sigue disponible para comparar el diseño. Abre el archivo localmente junto con su carpeta de recursos. Sus datos son simulados.
 
