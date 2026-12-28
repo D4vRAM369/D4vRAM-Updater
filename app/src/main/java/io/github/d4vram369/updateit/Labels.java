@@ -4,11 +4,11 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-/** Etiquetas personales de cada app. Solo se guardan en este dispositivo, como «Activa · En pausa». */
+/** Etiquetas públicas de cada app, como «Activa · En pausa». Las publica el administrador y las leen todos. */
 final class Labels {
     static final String[] ALL = {"Activa", "Vieja", "Mantenimiento inactivo", "En pausa",
             "Experimental", "Solo correcciones", "Reemplazada", "Archivada"};
-    private static final String SEPARATOR = " · ";
+    static final String SEPARATOR = " · ";
 
     private Labels() {}
 
@@ -25,8 +25,8 @@ final class Labels {
         return result;
     }
 
-    // Una copia editada a mano no puede introducir textos desconocidos, repetidos ni desordenados.
-    static boolean valid(String saved) {
-        return join(chosen(saved)).equals(saved);
+    // Descarta textos desconocidos o repetidos y fija el orden. Una versión futura podrá añadir etiquetas.
+    static String clean(String saved) {
+        return join(chosen(saved));
     }
 }

@@ -229,7 +229,7 @@ public final class MainActivity extends Screen {
             latest=history.optJSONObject(0);
             tag=latest==null?"":latest.optString("tag");
             error=Sync.status(MainActivity.this,repo);
-            labels=prefs.getString("labels:"+repo,"");
+            labels=Sync.labels(MainActivity.this,repo);
             String version=null;
             try {
                 PackageInfo installed=getPackageManager().getPackageInfo(app.optString("packageName"),0);
@@ -367,7 +367,8 @@ public final class MainActivity extends Screen {
         section("Seguimiento");
         LinearLayout follow=card();
         toggle(follow,"notify:"+item.repo,R.drawable.ic_bell,"Avisar de nuevas versiones","",true);
-        entry(follow,R.drawable.ic_apps,"Etiquetas",item.labels.isEmpty()?"Solo en este dispositivo":item.labels,()->editLabels(item));
+        if(Publisher.enabled(this))
+            entry(follow,R.drawable.ic_apps,"Etiquetas",item.labels.isEmpty()?"Las verán todos los usuarios":item.labels,()->editLabels(item));
         section("Historial de cambios"+(item.pending?" · desde "+item.local:""));
         if(item.latest==null)paragraph("Sin notas disponibles en este canal.");
         for(int i=0;i<item.history.length();i++){
@@ -394,11 +395,37 @@ public final class MainActivity extends Screen {
         boolean[] chosen=Labels.chosen(item.labels);
         new AlertDialog.Builder(this).setTitle("Etiquetas de "+item.name)
             .setMultiChoiceItems(Labels.ALL,chosen,(d,index,on)->chosen[index]=on)
-            .setPositiveButton("Guardar",(d,w)->{
-                prefs.edit().putString("labels:"+item.repo,Labels.join(chosen)).apply();
-                refreshPage();
+            .setPositiveButton("Publicar",(d,w)->{
+                toast("Publicando…");
+                Publisher.publish(getApplicationContext(),item.repo,Labels.join(chosen),error->{
+                    toast(error==null?"Etiquetas publicadas para todos.":error);
+                    refreshPage();
+                });
             })
             .setNegativeButton("Cancelar",null).show();
+    }
+
+    private void labelsKey(){
+        EditText value=new EditText(this);
+        value.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        value.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
+        value.setHint("github_pat_…");
+        AlertDialog.Builder dialog=new AlertDialog.Builder(this).setTitle("Publicar etiquetas")
+            .setMessage("Pega el token de GitHub con permiso de escritura solo en "+Publisher.REPO
+                +". Se guarda cifrado en este móvil y no se incluye en la copia de seguridad.")
+            .setView(value)
+            .setPositiveButton("Comprobar y guardar",(d,w)->{
+                toast("Comprobando la clave…");
+                Publisher.save(getApplicationContext(),value.getText().toString().trim(),error->{
+                    toast(error==null?"Ya puedes publicar etiquetas desde cada ficha.":error);
+                    refreshPage();
+                });
+            })
+            .setNegativeButton("Cancelar",null);
+        if(Publisher.enabled(this))dialog.setNeutralButton("Quitar clave",(d,w)->{Publisher.forget(this);refreshPage();});
+        AlertDialog shown=dialog.create();
+        shown.getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        shown.show();
     }
 
     private boolean notificationsMissing(){
@@ -446,6 +473,9 @@ public final class MainActivity extends Screen {
         entry(c,R.drawable.ic_download,"Método de instalación",names[index],()->go(5));
         toggle(c,"light",R.drawable.ic_moon,"Tema claro","",false);
         entry(c,R.drawable.ic_backup,"Copia de seguridad","Guardar o restaurar ajustes",()->go(1));
+        section("Administración");
+        entry(card(),R.drawable.ic_apps,"Publicar etiquetas",
+            Publisher.enabled(this)?"Activado en este móvil":"Solo para el autor del catálogo",this::labelsKey);
         section("Acerca de");
         entry(card(),R.drawable.ic_dev,"About Dev","D4vRAM · Contacto y apoyo",()->go(3));
     }

@@ -42,6 +42,6 @@ On Windows use `gradlew.bat` for Gradle. Find the test APK at `app/build/outputs
 
 ## Data and maintenance
 
-The app queries the catalog repositories on GitHub. You can label each app from its detail page. Labels stay on your device and are included in backups. Installed packages are compared locally. Backups exclude credentials, APKs and other apps’ data.
+The app queries the catalog repositories on GitHub. Apps can carry status labels, such as “Activa” or “En pausa”. The author publishes them from the app to a [public file](https://github.com/D4vRAM369/D4vRAM-Updater-labels), and they refresh with every check. Installed packages are compared locally. Backups exclude credentials, APKs and other apps’ data.
 
 The [HTML prototype](mockups/index.html) is available for design comparisons. Open it locally with its assets. It uses simulated data.

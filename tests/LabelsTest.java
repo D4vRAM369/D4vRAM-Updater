@@ -10,10 +10,9 @@ public class LabelsTest {
    // «Activa» no debe marcarse porque su texto aparezca dentro de otra etiqueta.
    boolean[] inactive=Labels.chosen("Mantenimiento inactivo");
    if(inactive[0]||!inactive[2])throw new AssertionError("coincidencia parcial");
-   valid("",true); valid("Vieja",true); valid("Activa · En pausa",true);
-   valid("Inventada",false); valid("Activa · Activa",false); valid("Activa · ",false); valid("En pausa · Activa",false);
-   System.out.println("11 label checks passed");
+   same("",Labels.clean("")); same("",Labels.clean("Inventada")); same("Vieja",Labels.clean("Vieja · Inventada"));
+   same("Activa",Labels.clean("Activa · Activa")); same("Activa · En pausa",Labels.clean("En pausa · Activa"));
+   System.out.println("9 label checks passed");
  }
  static void same(String expected,String actual){ if(!expected.equals(actual))throw new AssertionError(actual); }
- static void valid(String value,boolean expected){ if(Labels.valid(value)!=expected)throw new AssertionError(value); }
 }

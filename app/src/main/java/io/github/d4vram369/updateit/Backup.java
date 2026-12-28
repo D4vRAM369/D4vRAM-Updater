@@ -42,7 +42,7 @@ final class Backup {
         a.body.addView(header);
         a.section("Contenido");
         LinearLayout content = a.card();
-        TextView summary = a.text("Tema, método de instalación, preferencias, avisos y etiquetas de tus "
+        TextView summary = a.text("Tema, método de instalación, preferencias y avisos de tus "
                 + a.apps.size() + " apps. Se excluyen APK, credenciales y datos de las aplicaciones.",
                 15, a.ink, false);
         a.pad(summary, 0, 12);
@@ -75,10 +75,7 @@ final class Backup {
         values.put("light", false);
         values.put("interval", 12);
         values.put("method", "auto");
-        for (JSONObject app : a.apps) {
-            values.put("notify:" + app.optString("repo"), true);
-            values.put("labels:" + app.optString("repo"), "");
-        }
+        for (JSONObject app : a.apps) values.put("notify:" + app.optString("repo"), true);
         return values;
     }
 
@@ -148,10 +145,6 @@ final class Backup {
                     String method = json.nextString();
                     if (!method.matches("auto|native|files|system")) throw new IOException();
                     values.put(key, method);
-                } else if (key.startsWith("labels:") && type == JsonToken.STRING) {
-                    String labels = json.nextString();
-                    if (!Labels.valid(labels)) throw new IOException();
-                    values.put(key, labels);
                 } else if (fields.get(key) instanceof Boolean && type == JsonToken.BOOLEAN) {
                     values.put(key, json.nextBoolean());
                 } else throw new IOException();
@@ -159,9 +152,9 @@ final class Backup {
             json.endObject();
             if (json.peek() != JsonToken.END_DOCUMENT) throw new IOException();
         }
-        // Una copia anterior puede no tener método ni etiquetas o incluir menos apps que el catálogo actual.
+        // Una copia anterior puede no tener método o incluir menos apps que el catálogo actual.
         for (String key : fields.keySet()) {
-            if (key.startsWith("notify:") || key.startsWith("labels:") || key.equals("method")) values.putIfAbsent(key, fields.get(key));
+            if (key.startsWith("notify:") || key.equals("method")) values.putIfAbsent(key, fields.get(key));
             if (!values.containsKey(key)) throw new IOException();
         }
         return values;

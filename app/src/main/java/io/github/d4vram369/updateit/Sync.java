@@ -44,7 +44,7 @@ public final class Sync {
     private static final int JOB_ID = 369;
     private static final int PAGE_SIZE = 50;
     private static final long FRESH_MS = TimeUnit.MINUTES.toMillis(30);
-    private static final ExecutorService WORKER = Executors.newSingleThreadExecutor();
+    static final ExecutorService WORKER = Executors.newSingleThreadExecutor();
 
     private Sync() {}
 
@@ -67,6 +67,40 @@ public final class Sync {
             return "Límite de GitHub · reintentar a las " + DateFormat.format("HH:mm", retry);
         }
         return store.getString("error:" + repo, "");
+    }
+
+    static String labels(Context c, String repo) {
+        return cache(c).getString("labels:" + repo, "");
+    }
+
+    static void storeLabels(Context c, JSONObject all) {
+        SharedPreferences store = cache(c);
+        SharedPreferences.Editor edit = store.edit();
+        for (String key : store.getAll().keySet()) if (key.startsWith("labels:")) edit.remove(key);
+        for (java.util.Iterator<String> repos = all.keys(); repos.hasNext(); ) {
+            String repo = repos.next();
+            JSONArray values = all.optJSONArray(repo);
+            if (values == null) continue;
+            List<String> names = new ArrayList<>();
+            for (int i = 0; i < values.length(); i++) names.add(values.optString(i));
+            edit.putString("labels:" + repo, Labels.clean(String.join(Labels.SEPARATOR, names)));
+        }
+        edit.apply();
+    }
+
+    // Un fallo aquí conserva las etiquetas anteriores y no impide comprobar versiones.
+    private static void syncLabels(Context c) {
+        HttpURLConnection conn = null;
+        try {
+            conn = Publisher.enabled(c) ? Publisher.labels(c)
+                    : connect("https://raw.githubusercontent.com/" + Publisher.REPO + "/main/labels.json", null);
+            if (conn.getResponseCode() == 200)
+                storeLabels(c, new JSONObject(read(conn.getInputStream(), 64 * 1024)));
+        } catch (IOException | JSONException | java.security.GeneralSecurityException | RuntimeException failure) {
+            // Se volverá a intentar en la siguiente comprobación.
+        } finally {
+            if (conn != null) conn.disconnect();
+        }
     }
 
     private static JSONArray cached(SharedPreferences store, String repo) {
@@ -126,6 +160,7 @@ public final class Sync {
         } catch (IOException | JSONException invalidCatalog) {
             return;
         }
+        syncLabels(c);
         boolean complete = true;
         for (int i = 0; i < apps.length(); i++) {
             if (Thread.currentThread().isInterrupted()) return;
@@ -193,7 +228,7 @@ public final class Sync {
         edit.apply();
     }
 
-    private static HttpURLConnection connect(String address, String etag) throws IOException {
+    static HttpURLConnection connect(String address, String etag) throws IOException {
         HttpURLConnection conn = (HttpURLConnection) new URL(address).openConnection();
         conn.setConnectTimeout(8000);
         conn.setReadTimeout(12000);
@@ -203,7 +238,7 @@ public final class Sync {
         return conn;
     }
 
-    private static String read(InputStream input, int limit) throws IOException {
+    static String read(InputStream input, int limit) throws IOException {
         try (InputStream stream = input; ByteArrayOutputStream out = new ByteArrayOutputStream()) {
             byte[] buffer = new byte[8192];
             int count;

@@ -42,6 +42,6 @@ En Windows usa `gradlew.bat` para Gradle. El APK de pruebas se genera en `app/bu
 
 ## Datos y mantenimiento
 
-La aplicación consulta en GitHub los repositorios del catálogo. Puedes poner etiquetas a cada app desde su ficha. Se guardan solo en tu dispositivo y se incluyen en el backup. La comparación con los paquetes instalados se hace en el dispositivo. El backup excluye credenciales, APK y datos de otras apps.
+La aplicación consulta en GitHub los repositorios del catálogo. Cada app puede llevar etiquetas de estado, como «Activa» o «En pausa». Las publica el autor desde la propia app en un [archivo público](https://github.com/D4vRAM369/D4vRAM-Updater-labels) y se actualizan en cada comprobación. La comparación con los paquetes instalados se hace en el dispositivo. El backup excluye credenciales, APK y datos de otras apps.
 
 La [maqueta HTML](mockups/index.html) sigue disponible para comparar el diseño. Abre el archivo localmente junto con su carpeta de recursos. Sus datos son simulados.
