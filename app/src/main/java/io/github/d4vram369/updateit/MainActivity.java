@@ -269,7 +269,7 @@ public final class MainActivity extends Screen {
             ready=latest!=null && !latest.optString("url").isEmpty() && (missing||pending);
         }
         String status(){
-            if(latest==null)return !error.isEmpty()?error:syncing?"Consultando GitHub…":"Sin publicación en este canal";
+            if(latest==null)return !error.isEmpty()?error:syncing?"Consultando GitHub…":Sync.onlyBeta(MainActivity.this,repo)?"Solo hay versiones beta · Actívalas en Ajustes":"Sin versiones publicadas";
             if(missing)return "Sin instalar · "+tag;
             if(comparison==null)return local+" · Revisar "+tag;
             if(pending)return local+"   →   "+tag;

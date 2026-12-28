@@ -103,6 +103,10 @@ public final class Sync {
         }
     }
 
+    static boolean onlyBeta(Context c, String repo) {
+        return cached(cache(c), repo).length() > 0 && releases(c, repo).length() == 0;
+    }
+
     private static JSONArray cached(SharedPreferences store, String repo) {
         try {
             return new JSONArray(store.getString("data:" + repo, "[]"));

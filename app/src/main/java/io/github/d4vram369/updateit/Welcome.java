@@ -13,7 +13,9 @@ final class Welcome {
             "Aquí tienes mis aplicaciones Android en un solo sitio. La lista te dice cuáles tienes, "
                     + "cuáles han cambiado y qué trae cada versión. No necesitas cuenta.",
             "Toca la descarga de una app. Se comprueba que el archivo sea el original y después Android te pide "
-                    + "confirmar.\n\nLa primera vez tendrás que permitir que D4vRAM-Updater instale aplicaciones.",
+                    + "confirmar.\n\nLa primera vez tendrás que permitir que D4vRAM-Updater instale aplicaciones.\n\n"
+                    + "Las versiones beta están ocultas. Para verlas, activa «Versiones beta» en Ajustes. "
+                    + "Es el caso de Sinapsis, que de momento solo tiene betas.",
             "Algunas apps llevan una etiqueta, como «Activa», «En pausa» o «Experimental». "
                     + "Las pongo yo, D4vRAM, para contarte en qué punto está cada proyecto.\n\n"
                     + "Son iguales para todo el mundo y se renuevan en cada comprobación.",
