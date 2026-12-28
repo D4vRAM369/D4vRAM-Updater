@@ -10,7 +10,7 @@ Browse, install and update [D4vRAM369’s Android apps](https://github.com/D4vRA
 
 ## Try it out
 
-- Search the [12-app catalog](docs/CATALOGO.md) and filter by pending updates or missing apps.
+- Search the 12-app catalog and filter by pending updates or missing apps.
 - Open an app to compare versions, expand release notes and turn individual notifications on or off.
 - Schedule checks every 6, 12 or 24 hours. The first sync establishes a baseline without notifying you about older releases. Android determines the exact timing of background checks.
 - Choose a light theme, include prereleases or restrict downloads to Wi-Fi. Export preferences as JSON in Backup and review a summary before restoring.
@@ -43,7 +43,5 @@ On Windows use `gradlew.bat` for Gradle. Find the test APK at `app/build/outputs
 ## Data and maintenance
 
 The app queries the catalog repositories on GitHub. You can label each app from its detail page. Labels stay on your device and are included in backups. Installed packages are compared locally. Backups exclude credentials, APKs and other apps’ data.
-
-[Learning guide](docs/README.md) · [Specification](SPEC.md) · [Roadmap](ROADMAP.md) · [Handoff](HANDOFF.md) · [Public sources](mockups/SOURCES.md)
 
 The [HTML prototype](mockups/index.html) is available for design comparisons. Open it locally with its assets. It uses simulated data.

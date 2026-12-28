@@ -10,7 +10,7 @@ Un solo catálogo para descubrir, instalar y actualizar las aplicaciones Android
 
 ## Qué puedes probar
 
-- Consulta las [12 aplicaciones del catálogo](docs/CATALOGO.md), busca por nombre y filtra las que tienen novedades o te faltan por instalar.
+- Consulta las 12 aplicaciones del catálogo, busca por nombre y filtra las que tienen novedades o te faltan por instalar.
 - Abre una ficha para comparar versiones, desplegar las notas de cada publicación y activar o silenciar avisos.
 - Elige comprobaciones cada 6, 12 o 24 horas. La primera consulta establece la referencia sin avisarte de todo el historial. Android decide el momento exacto de las comprobaciones periódicas.
 - Activa el tema claro, las versiones preliminares o las descargas solo por Wi-Fi. Exporta tus preferencias como JSON desde Backup y revisa el resumen antes de restaurar.
@@ -43,7 +43,5 @@ En Windows usa `gradlew.bat` para Gradle. El APK de pruebas se genera en `app/bu
 ## Datos y mantenimiento
 
 La aplicación consulta en GitHub los repositorios del catálogo. Puedes poner etiquetas a cada app desde su ficha. Se guardan solo en tu dispositivo y se incluyen en el backup. La comparación con los paquetes instalados se hace en el dispositivo. El backup excluye credenciales, APK y datos de otras apps.
-
-[Documentación PBL](docs/README.md) · [Especificación](SPEC.md) · [Hoja de ruta](ROADMAP.md) · [Continuidad](HANDOFF.md) · [Fuentes públicas](mockups/SOURCES.md)
 
 La [maqueta HTML](mockups/index.html) sigue disponible para comparar el diseño. Abre el archivo localmente junto con su carpeta de recursos. Sus datos son simulados.

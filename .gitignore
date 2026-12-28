@@ -13,3 +13,9 @@ local.properties
 *.log
 *.backup.json
 captures/
+
+# Documentación interna, solo en local
+docs/
+*.md
+!/README.md
+!/README-EN.md
