@@ -146,7 +146,7 @@ final class Backup {
                 } else if (key.equals("method") && type == JsonToken.STRING) {
                     String method = json.nextString();
                     if (!method.matches("auto|native|files|system")) throw new IOException();
-                    values.put(key, method);
+                    values.put(key, "native".equals(method) ? "auto" : method);
                 } else if ((follow || fields.get(key) instanceof Boolean) && type == JsonToken.BOOLEAN) {
                     values.put(key, json.nextBoolean());
                 } else throw new IOException();
@@ -164,7 +164,6 @@ final class Backup {
 
     private static void confirm(MainActivity a, Map<String, Object> values) {
         String method = switch ((String) values.get("method")) {
-            case "native" -> "Instalador nativo";
             case "files" -> "Files de Google";
             case "system" -> "Gestor del sistema";
             default -> "Automático";

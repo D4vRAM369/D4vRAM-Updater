@@ -20,7 +20,7 @@ The app currently uses Spanish. English localization is planned for later.
 
 ## Installing apps
 
-Under **Ajustes → Método de instalación**, automatic mode uses the native Android installer first, so you confirm without looking for a file. The first time, you need to allow D4vRAM-Updater to install apps. Files by Google and the system file manager remain as alternatives, and you can select any of the three.
+D4vRAM-Updater does not install apps itself: it downloads, verifies and takes you to the APK so you can open it with Files by Google or the system file manager. Under **Ajustes → Método de instalación**, automatic mode uses Files when available. It does not ask for the permission to install apps because, with it, Play Protect blocked the app.
 
 If you choose Files, D4vRAM-Updater shows these steps after the download:
 

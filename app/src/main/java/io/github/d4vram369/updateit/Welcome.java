@@ -12,8 +12,8 @@ final class Welcome {
     private static final String[] TEXTS = {
             "Aquí tienes mis aplicaciones Android en un solo sitio. La lista te dice cuáles tienes, "
                     + "cuáles han cambiado y qué trae cada versión. No necesitas cuenta.",
-            "Toca la descarga de una app. Se comprueba que el archivo sea el original y después Android te pide "
-                    + "confirmar.\n\nLa primera vez tendrás que permitir que D4vRAM-Updater instale aplicaciones.\n\n"
+            "Toca la descarga de una app. Se comprueba que el archivo sea el original y te indica dónde "
+                    + "abrirlo para instalarlo con Files de Google o tu gestor de archivos.\n\n"
                     + "Las versiones beta están ocultas. Para verlas, activa «Versiones beta» en Ajustes. "
                     + "Es el caso de Sinapsis, que de momento solo tiene betas.",
             "Algunas apps llevan una etiqueta, como «Activa», «En pausa» o «Experimental». "

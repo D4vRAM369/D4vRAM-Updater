@@ -3,15 +3,12 @@ package io.github.d4vram369.updateit;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.DownloadManager;
-import android.app.PendingIntent;
 import android.content.ActivityNotFoundException;
-import android.content.BroadcastReceiver;
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
-import android.content.pm.PackageInstaller;
 import android.content.pm.PackageManager;
 import android.content.pm.Signature;
 import android.database.Cursor;
@@ -23,7 +20,6 @@ import android.os.Build;
 import android.os.Environment;
 import android.os.storage.StorageManager;
 import android.provider.MediaStore;
-import android.provider.Settings;
 import android.widget.Toast;
 
 import java.io.File;
@@ -52,20 +48,13 @@ public final class Installer {
 
     private static String resolve(Context context, String preference) {
         PackageManager pm = context.getPackageManager();
-        boolean nativeInstaller = false;
-        try {
-            nativeInstaller = pm.getPackageInstaller() != null;
-        } catch (UnsupportedOperationException unavailable) {
-            // Solo la ausencia del servicio permite probar la siguiente vía.
-        }
-        return route(preference, nativeInstaller, pm.getLaunchIntentForPackage(FILES) != null,
+        return route(preference, pm.getLaunchIntentForPackage(FILES) != null,
                 new Intent(DownloadManager.ACTION_VIEW_DOWNLOADS).resolveActivity(pm) != null);
     }
 
-    // El instalador nativo va primero porque es el único que no obliga a buscar el archivo.
-    static String route(String preference, boolean nativeInstaller, boolean files, boolean system) {
+    // La app no instala: pedir ese permiso hacía que Play Protect la bloqueara. Entrega el APK a un gestor.
+    static String route(String preference, boolean files, boolean system) {
         boolean auto = "auto".equals(preference);
-        if (nativeInstaller && (auto || "native".equals(preference))) return "native";
         if (files && (auto || "files".equals(preference))) return "files";
         if (system && (auto || "system".equals(preference))) return "system";
         return "";
@@ -88,7 +77,6 @@ public final class Installer {
     private static String title(String route) {
         switch (route) {
             case "files": return "Files de Google";
-            case "native": return "Instalador nativo";
             case "system": return "Gestor de archivos del sistema";
             default: return "No disponible";
         }
@@ -106,28 +94,10 @@ public final class Installer {
             finished.run();
             return;
         }
-        if ("native".equals(route) && !activity.getPackageManager().canRequestPackageInstalls()) {
-            new AlertDialog.Builder(activity).setTitle("Autorizar el instalador")
-                    .setMessage("Android necesita tu permiso para instalar desde D4vRAM-Updater. "
-                            + "Si decides concederlo, vuelve y pulsa de nuevo para instalar.")
-                    .setPositiveButton("Abrir ajustes", (dialog, which) -> {
-                        try {
-                            activity.startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                                    Uri.parse("package:" + activity.getPackageName())));
-                        } catch (ActivityNotFoundException | SecurityException unavailable) {
-                            message(activity, "Consulta Instalar apps desconocidas en Ajustes de Android.");
-                        }
-                    })
-                    .setNegativeButton("Cancelar", null)
-                    .setOnDismissListener(dialog -> finished.run()).show();
-            return;
-        }
-        String explanation = "native".equals(route)
-                ? "Android te pedirá confirmar la instalación."
-                : "Tendrás que buscar y abrir el APK. Al terminar la descarga verás los pasos.";
         new AlertDialog.Builder(activity).setTitle(repo)
                 .setMessage(("auto".equals(method) ? "Automático → " : "") + title(route)
-                        + "\n\n" + explanation + "\n\nPlay Protect puede analizar o bloquear el APK.")
+                        + "\n\nTendrás que buscar y abrir el APK. Al terminar la descarga verás los pasos."
+                        + "\n\nPlay Protect puede analizar o bloquear el APK.")
                 .setPositiveButton("Descargar y verificar", (dialog, which) ->
                         prepare(activity, repo, packageName, sha256, url, route, wifiOnly, finished))
                 .setNegativeButton("Cancelar", (dialog, which) -> finished.run())
@@ -150,12 +120,8 @@ public final class Installer {
                 download(activity, repo, url, apk, wifiOnly, cancelled);
                 PackageInfo info = verify(activity.getPackageManager(), apk, packageName, sha256);
                 if (activity.isDestroyed() || activity.isFinishing()) return;
-                if ("native".equals(route)) {
-                    install(activity, apk, packageName, cancelled);
-                } else {
-                    saved = publish(activity.getContentResolver(), apk,
-                            repo + "-" + info.getLongVersionCode() + ".apk", cancelled);
-                }
+                saved = publish(activity.getContentResolver(), apk,
+                        repo + "-" + info.getLongVersionCode() + ".apk", cancelled);
             } catch (InstallFailure reason) {
                 error = reason.getMessage();
             } catch (SecurityException denied) {
@@ -175,10 +141,8 @@ public final class Installer {
                 } else if (problem != null) {
                     message(activity, problem);
                     finished.run();
-                } else if (filename != null) {
-                    openDownloads(activity, route, filename, finished);
                 } else {
-                    finished.run();
+                    openDownloads(activity, route, filename, finished);
                 }
             });
         }, "D4vRAM-Updater-APK").start();
@@ -353,75 +317,6 @@ public final class Installer {
             return name;
         } finally {
             if (!published) resolver.delete(item, null, null);
-        }
-    }
-
-    private static void install(Context context, File apk, String packageName, AtomicBoolean cancelled)
-            throws IOException {
-        PackageInstaller installer = context.getPackageManager().getPackageInstaller();
-        PackageInstaller.SessionParams params = new PackageInstaller.SessionParams(
-                PackageInstaller.SessionParams.MODE_FULL_INSTALL);
-        params.setAppPackageName(packageName);
-        params.setSize(apk.length());
-        if (Build.VERSION.SDK_INT >= 31)
-            params.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_REQUIRED);
-        int sessionId = installer.createSession(params);
-        boolean committed = false;
-        try (PackageInstaller.Session session = installer.openSession(sessionId)) {
-            try (InputStream input = new FileInputStream(apk);
-                 OutputStream output = session.openWrite("base.apk", 0, apk.length())) {
-                copy(input, output, cancelled);
-                session.fsync(output);
-            }
-            // Android completa el resultado en este intent explícito dirigido al receptor privado.
-            Intent result = new Intent(context, Result.class);
-            int flags = PendingIntent.FLAG_UPDATE_CURRENT;
-            if (Build.VERSION.SDK_INT >= 31) flags |= PendingIntent.FLAG_MUTABLE;
-            PendingIntent callback = PendingIntent.getBroadcast(context, sessionId, result, flags);
-            require(!cancelled.get(), "Instalación cancelada.");
-            session.commit(callback.getIntentSender());
-            committed = true;
-        } finally {
-            if (!committed) installer.abandonSession(sessionId);
-        }
-    }
-
-    public static final class Result extends BroadcastReceiver {
-        @SuppressWarnings("deprecation") // La sobrecarga con el tipo solo existe desde Android 13.
-        private static Intent confirmation(Intent result) {
-            if (Build.VERSION.SDK_INT >= 33)
-                return result.getParcelableExtra(Intent.EXTRA_INTENT, Intent.class);
-            return result.getParcelableExtra(Intent.EXTRA_INTENT);
-        }
-
-        @Override public void onReceive(Context context, Intent intent) {
-            int status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE);
-            if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
-                Intent confirmation = confirmation(intent);
-                if (confirmation != null) {
-                    try {
-                        context.startActivity(confirmation.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-                        return;
-                    } catch (ActivityNotFoundException | SecurityException unavailable) {
-                        // Nunca recurrir a otro método tras una denegación del sistema.
-                    }
-                }
-                message(context, "No se pudo abrir la confirmación de Android.");
-            } else if (status == PackageInstaller.STATUS_SUCCESS) {
-                message(context, "Instalación completada.");
-            } else if (status == PackageInstaller.STATUS_FAILURE_ABORTED) {
-                message(context, "Instalación cancelada.");
-            } else if (status == PackageInstaller.STATUS_FAILURE_STORAGE) {
-                message(context, "Espacio insuficiente para instalar.");
-            } else if (status == PackageInstaller.STATUS_FAILURE_BLOCKED) {
-                message(context, "Android ha bloqueado la instalación.");
-            } else if (status == PackageInstaller.STATUS_FAILURE) {
-                // Error sin causa concreta: Files puede servir. Un bloqueo o un rechazo nunca llegan aquí.
-                message(context, "Android no pudo instalar este APK. Puedes probar con Files de Google "
-                        + "en Ajustes → Método de instalación.");
-            } else {
-                message(context, "Android no pudo instalar este APK.");
-            }
         }
     }
 

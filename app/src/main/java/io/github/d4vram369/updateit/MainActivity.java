@@ -21,8 +21,8 @@ public final class MainActivity extends Screen {
     final List<JSONObject> apps = new ArrayList<>();
     private final String[] tabs = {"Apps","Backup","Ajustes","About Dev"};
     private final int[] icons = {R.drawable.ic_apps,R.drawable.ic_backup,R.drawable.ic_gear,R.drawable.ic_dev};
-    private final String[] methods = {"auto","native","files","system"};
-    private final String[] names = {"Automático","Instalador nativo","Files de Google","Gestor de archivos del sistema"};
+    private final String[] methods = {"auto","files","system"};
+    private final String[] names = {"Automático","Files de Google","Gestor de archivos del sistema"};
     private int page, filter, step;
     private JSONObject selected;
     private String query = "";
@@ -367,7 +367,11 @@ public final class MainActivity extends Screen {
         if(shown==0&&!queue)paragraph("Sin resultados en esta selección.");
     }
 
-    private String method(){return prefs.getString("method","auto");}
+    // Las versiones hasta la 1.0.3 guardaban "native", que ya no existe.
+    private String method(){
+        String saved=prefs.getString("method","auto");
+        return "native".equals(saved)?"auto":saved;
+    }
     private void install(Item item){
         if(downloading)return;
         downloading=true;
@@ -576,8 +580,8 @@ public final class MainActivity extends Screen {
     private void methodPicker(){
         section("Método de instalación");
         LinearLayout c=card();
-        String[] descriptions={"Instalador nativo, Files y gestor del sistema, en ese orden.",
-            "Recomendado. Confirma en Android sin buscar el archivo.","Alternativa. Buscas el APK siguiendo unos pasos.","Busca el APK en Descargas → D4vRAM-Updater."};
+        String[] descriptions={"Files de Google y, si no está, el gestor del sistema.",
+            "Buscas el APK siguiendo unos pasos.","Busca el APK en Descargas → D4vRAM-Updater."};
         for(int i=0;i<methods.length;i++){
             String id=methods[i];
             boolean active=method().equals(id);

@@ -20,7 +20,7 @@ La interfaz está en español. La traducción al inglés está prevista para má
 
 ## Instalación de aplicaciones
 
-En **Ajustes → Método de instalación**, Automático prioriza el instalador nativo: confirmas en Android sin buscar ningún archivo. La primera vez tendrás que permitir que D4vRAM-Updater instale aplicaciones. Files de Google y el gestor de archivos del sistema quedan como alternativas y puedes fijar cualquiera de los tres.
+D4vRAM-Updater no instala por sí misma: descarga, verifica y te lleva al APK para que lo abras con Files de Google o el gestor de archivos del sistema. En **Ajustes → Método de instalación**, Automático usa Files si está instalado. No pide el permiso para instalar aplicaciones porque, con él, Play Protect bloqueaba la app.
 
 Si eliges Files, D4vRAM-Updater te muestra estos pasos al terminar la descarga:
 
