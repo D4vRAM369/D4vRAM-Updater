@@ -22,14 +22,16 @@ The app currently uses Spanish. English localization is planned for later.
 
 D4vRAM-Updater does not install apps itself: it downloads, verifies and takes you to the APK so you can open it with Files by Google or the system file manager. Under **Ajustes → Método de instalación**, automatic mode uses Files when available. It does not ask for the permission to install apps because, with it, Play Protect blocked the app.
 
-If you choose Files, D4vRAM-Updater shows these steps after the download:
+With Files, D4vRAM-Updater shows these steps after the download:
 
 1. In Files, scroll down and tap **Internal storage**.
 2. Open **Download**, then **D4vRAM-Updater**.
 3. Tap the file named in the message.
 4. Tap **Install**. If Android asks for permission for Files, turn it on and go back.
 
-“Actualizar todo” opens the pending list. Tap the download icon for each item and confirm each installation in Android. D4vRAM-Updater checks the source, package, signing certificate, compatibility and version code. Downloaded files remain pending until Android reports an updated version. Android protections and Play Protect stay active.
+Without Files, the app opens Downloads in your file manager: open the **D4vRAM-Updater** folder, tap the APK and tap **Install**.
+
+“Actualizar todo” opens the pending list. Tap the download icon for each item and install each APK from your file manager. D4vRAM-Updater checks the source, package, signing certificate, compatibility and version code. Downloaded files remain pending until Android reports an updated version. Android protections and Play Protect stay active.
 
 ## Download
 
